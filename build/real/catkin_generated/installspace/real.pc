@@ -1,0 +1,8 @@
+prefix=/root/kvalim/install
+
+Name: real
+Description: Description of real
+Version: 0.0.0
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 

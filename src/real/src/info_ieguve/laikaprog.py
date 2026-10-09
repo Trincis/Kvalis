@@ -1,0 +1,144 @@
+"""
+06.10.2026
+laikaprog.py
+Programma ar OpenWeather API pieprasījumiem iegūst laika prognozes datus. 
+Kā rezultātu izvada laika prognozes datus.
+
+pēdējie jauninājumi: 07.10.2026
+
+Autors: Katrīna Anna Graudiņa, kg21076
+"""
+import requests
+from datetime import date, datetime, timedelta
+
+tagad = datetime.now()
+
+API_KEY = "c32973165b481c42191e1f316809af50"
+
+pilseta = "Riga"
+
+virzieni = { 0 :"Z", 1 : "ZA", 2 : "A", 3 : "DA", 4 : "D", 5 : "DR", 6 : "R", 7 : "ZR"} #vēja virzieni. 0 grādi ir ziemeļvējš, 90 grādi - austrumu vējš, 180 grādi -  dienvidu vējš un 270 grādi - rietumu vējš
+
+norm_apstakli = { 2: 6, 3: 3, 5: 4, 6: 5, 7: 2, 8: 1} #lai izvēlētos nelabvēlīgākos laikapstākļus
+"""
+jaunais nr - laikapstākļi
+1 - skaidrs/mākoņains
+2 - migla (tur gan arī ir tornado, kkādi atmosfēras laikapstākļi)
+3 - smidzina
+4 - lietus #nezin kāpēc lietu apzīmē ar smidzina :'(
+5 - sniegs
+6 - negaiss (Thunderstorm)
+"""
+
+"""
+Vēja virziena pārveide no leņķa grādiem uz burtu apzīmējumiem
+"""
+def veja_virziens(dati):
+    for key, value in virzieni.items():
+        if int(dati/45) == key: #dalījuma veselais skaitlis tiek izmantots vēja virziena noteikšanai
+            return value
+
+def laiks_tagad():
+    laikaprog_dati = requests.get(
+        f"https://api.openweathermap.org/data/2.5/weather?q={pilseta}&appid={API_KEY}&units=metric&lang=la") #prasījuma izsaukums
+
+    if laikaprog_dati.status_code == 200: #ir savienojums?
+        apstakli = laikaprog_dati.json()['weather'][0]['description']
+        temp = laikaprog_dati.json()['main']['temp']
+        jutas = laikaprog_dati.json()['main']['feels_like']
+        vejs = laikaprog_dati.json()['wind']['speed']
+        vvirz = veja_virziens(int(laikaprog_dati.json()['wind']['deg']))
+        
+        nokrisni = None
+        if 'rain' in laikaprog_dati.json():
+            nokrisni = laikaprog_dati.json()['rain']['1h']
+        elif 'snow' in laikaprog_dati.json():
+            nokrisni = laikaprog_dati.json()['snow']['1h']
+        #nesamirst arī datumu pielikt
+
+        datums = tagad.strftime("%d.%m.%Y")
+
+        teksts = (f"Datums ({datums}) {apstakli} temperatūra ({temp})C sajūta kā ({jutas})C Vēja ātrums ({vejs}) m/s vēja virziens {vvirz}")
+        if nokrisni:
+            teksts += (f" nokrišņi ({nokrisni}) mm/h")
+
+        print(teksts)
+        return teksts
+"""
+f-cija dati_teksta()
+ ievieto laikaprognozes API atgrieztos datus izvadāmā teksta veidnē
+ kā rezultātu atgriež simbolu virkni ar laika prognozes daiem - datumu, laikapstākļiem, min, max temperatūru, vēja ātrumu un virzienu
+"""
+def dati_teksta(diena, prog_dati):
+    kods = 0
+    apstkods = 0 #pagaidu mainīgais, lai iemācītos dabūt datus
+    apstapr = None
+    mintemp = 44 #augstākā temperatūra salīdzināšanai
+    maxtemp = 0
+    vejsa = 0
+    vejsv = None
+    for dati in prog_dati.json()['list']:
+        dlaiks = datetime.fromtimestamp(dati['dt'])
+        if dlaiks.date() == diena:
+            tmp = dati['weather'][0]['id']//100
+            kods = norm_apstakli[tmp]
+            if apstkods < kods:
+                apstkods = kods
+                apstapraksts = dati['weather'][0]['description']
+            if dati['main']['temp_max'] > maxtemp: maxtemp = dati['main']['temp_max']
+            if dati['main']['temp_min'] < mintemp: mintemp = dati['main']['temp_min']
+            if dlaiks.hour == 15:
+                vejsa = dati['wind']['speed']
+                vejsv = veja_virziens(dati['wind']['deg'])
+    datums = tagad.strftime("%d.%m.%Y")
+    teksts = (f"Datums ({datums}) {apstapraksts} zemākā temperatūra ({mintemp}) augstākā temperatūra ({maxtemp}) Vēja ātrums ({vejsa}) m/s vēja virziens {vejsv}  ")
+    
+    return teksts
+
+"""
+f-cija piecas_dienas()
+ kā rezultātu atgriež simbolu virkni, kas satur izvadāmo tekstu par vienas izvēlētās dienas laika prognozi
+"""
+def viena_diena(d): #0 - šodien, 1 - rīt, 4 - aiz-aiz-parīt
+    prog_dati = requests.get(
+        f"https://api.openweathermap.org/data/2.5/forecast?q={pilseta}&appid={API_KEY}&units=metric&lang=la")
+    diena = (tagad + timedelta(days = d)).date()
+
+    saturs = dati_teksta(diena, prog_dati)
+    
+    print(saturs)
+    return saturs
+
+
+"""
+f-cija piecas_dienas()
+ kā rezultātu atgriež sarakstu ar simbolu virknēm, kas satur izvadāmo tekstu par piecu dienu laika prognozi
+"""
+def piecas_dienas():
+    prog_dati = requests.get(
+        f"https://api.openweathermap.org/data/2.5/forecast?q={pilseta}&appid={API_KEY}&units=metric&lang=la")
+    if prog_dati.status_code == 200:
+        
+        saturs = []
+        #Dabūt katrai dienai datus (kopums[{diena},{diena1},{diena2},...])
+        for i in range(5):
+            diena = (tagad + timedelta(days = i)).date()
+            
+            teksts = dati_teksta(diena, prog_dati)
+            
+            saturs.append(teksts)
+
+        print(str(saturs))
+
+    #atgriezt datus?
+    return saturs
+
+
+ko = input("0 - tagad, 1 - viena diena, 2 - piecas dienas")
+if ko == '0':
+    laiks_tagad()
+elif ko == '1':
+    diena = int(input("Ievadiet ciparu no 0 - 4 -> 0 - šodien, 4 -> aiz-aiz-parīt"))
+    viena_diena(diena)
+elif ko == '2':
+    piecas_dienas()

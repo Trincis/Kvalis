@@ -1,0 +1,2 @@
+meginajums:real
+-DCATKIN_DEVEL_PREFIX=/root/kvalim/devel -DCMAKE_INSTALL_PREFIX=/root/kvalim/install -G Unix Makefiles
