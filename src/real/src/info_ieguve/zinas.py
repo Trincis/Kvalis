@@ -3,11 +3,12 @@ Programma izveidota: 09.10.2026
 
 Šī programma izgūst informāciju no portāla lsm.lv. 
 
+Pēdējās izmaiņas: 13.10.2026 - raksts_teksts() filtrē lieko informāciju pēc klases (ir_p_nav_div_class)
 Autors: Katrīna Anna Graudiņa, kg21076
 '''
 from bs4 import BeautifulSoup
 import requests
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright #lsm.lv neļauj vnk noskrāpēt visu informaciju, tāpēc lapu atver pārlūkā un tādā veidā piekļūst datiem.
 
 #testēšanai
 from getkey import getkey, keys
@@ -58,6 +59,9 @@ def rakstu_nosaukumi(lapa, saite):
 
     return virsraksti
 
+def ir_p_nav_div_class(tag):
+    return tag.name == 'p' and not tag.find_parent('div', class_='note align-right')
+
 def raksts_teksts(lapa, saite):
     zupa = html_izguve(lapa, saite)
     raksts = ""
@@ -65,8 +69,8 @@ def raksts_teksts(lapa, saite):
     tmp = zupa.find('body').find(class_='article-lead')
     raksts += tmp.text.strip()
 
-    for p in zupa.find('body').find(class_='article__body').find_all('p'):
-        raksts += p.text.strip() + ' '
+    for r in zupa.find('body').find(class_='article__body').find_all(ir_p_nav_div_class):
+        raksts += r.text.strip() + ' '
 
     #testēšanai
     print(raksts)
@@ -74,7 +78,7 @@ def raksts_teksts(lapa, saite):
     return raksts
 
 #testēšanai
-def izvelne(vardnica):
+def izvelne(vardnica): #Gan jau var papildnāt ar stāvokļiem (modes), lai atšķiras darbība kā vajag
     index = 0
 
     while True:
