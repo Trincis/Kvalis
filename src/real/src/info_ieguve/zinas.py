@@ -3,7 +3,7 @@ Programma izveidota: 09.10.2026
 
 Šī programma izgūst informāciju no portāla lsm.lv. 
 
-Pēdējās izmaiņas: 13.10.2026 - raksts_teksts() filtrē lieko informāciju pēc klases (ir_p_nav_div_class)
+Pēdējās izmaiņas: 13.10.2026 - raksts_teksts() filtrē lieko informāciju pēc klases (ir_p_nav_div_class), noņēmu kategoriju saraksta pilnu izvadi
 Autors: Katrīna Anna Graudiņa, kg21076
 '''
 from bs4 import BeautifulSoup
@@ -36,10 +36,6 @@ def kategorijas_izgut(lapa):
             kateg = a.text.strip()
             saite = a.get('href')
             kategorijas.update({kateg:saite})
-
-    
-    for k in kategorijas.keys():
-        print(k)
 
     return kategorijas
 
