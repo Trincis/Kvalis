@@ -3,7 +3,8 @@ Programma izveidota: 09.10.2026
 
 Šī programma izgūst informāciju no portāla lsm.lv. 
 
-Pēdējās izmaiņas: 13.10.2026 - raksts_teksts() filtrē lieko informāciju pēc klases (ir_p_nav_div_class), noņēmu kategoriju saraksta pilnu izvadi
+Pēdējās izmaiņas: 14.10.2026 - tagad ir main() f-cija, kas kā rezultātu atgriež vārdnīcas tipa mainīgo, kas satur raksta nosaukumu un saturu.
+
 Autors: Katrīna Anna Graudiņa, kg21076
 '''
 from bs4 import BeautifulSoup
@@ -23,37 +24,35 @@ def html_izguve(lapa, url=''):
 
     return BeautifulSoup(html, 'html.parser')
 
-def kategorijas_izgut(lapa):
-    zupa = html_izguve(lapa)
-
-    saraksts = zupa.find('body').find('nav').find_all(class_='dropdown')
-
-    kategorijas = {}
-
-    for s in saraksts:
-        a = s.find('a')
-        if a:
-            kateg = a.text.strip()
-            saite = a.get('href')
-            kategorijas.update({kateg:saite})
-
-    return kategorijas
-
-def rakstu_nosaukumi(lapa, saite):
+def izgut_vardnicu(lapa, mode, saite=''):
     zupa = html_izguve(lapa, saite)
-    saraksts = zupa.find('main').find(class_='col-12 col-lg-8').find_all('a')
+    if mode == 'kateg':
+        atrast = 'body nav .dropdown'
+        konkr = 'a'
+    elif mode == 'rnos':
+        atrast = 'main .col-12.col-lg-8 a'
+        konkr = 'span'
+    else:
+        #kļūda
+        print("Neatpazīta izvēle")
+        return -1
 
-    virsraksti = {}
+    saraksts = zupa.select(atrast)
+    ieguts = {}
 
     for s in saraksts:
-        teksts = s.find('span')
-        if teksts:
-            nos = teksts.text.strip()
-            saite = s.get('href')
+        tags = s.find(konkr)
+        if tags:
+            nos = tags.text.strip()
+            if mode == "kateg":
+                saite = tags.get('href') #nez... šis der kategorijām, bet rakstu nosaukumiem nē. tur ir saite <a> un nosaukums <a>-<span>, so... es nez...
+            elif mode == "rnos":
+                saite = s.get('href')
+            if saite:
+                ieguts.update({nos:saite})
+            else: return -1 #kļūdas paziņojums
 
-            virsraksti.update({nos:saite})
-
-    return virsraksti
+    return ieguts
 
 def ir_p_nav_div_class(tag):
     return tag.name == 'p' and not tag.find_parent('div', class_='note align-right')
@@ -67,10 +66,8 @@ def raksts_teksts(lapa, saite):
 
     for r in zupa.find('body').find(class_='article__body').find_all(ir_p_nav_div_class):
         raksts += r.text.strip() + ' '
-
-    #testēšanai
-    print(raksts)
-
+    
+    #print(raksts)
     return raksts
 
 #testēšanai
@@ -90,24 +87,31 @@ def izvelne(vardnica): #Gan jau var papildnāt ar stāvokļiem (modes), lai atš
         elif key == keys.LEFT:
             index = (index-1)%len(items)
         elif key == keys.ENTER:
-            return saite
+            return items[index]
         else:
-            return -1
+            return
 
-if __name__ == "__main__":
+def main():
     with sync_playwright() as p:
         parluks = p.firefox.launch(headless=False)
         lapa = parluks.new_page()
 
-        kategorijas = kategorijas_izgut(lapa)
+        kategorijas = izgut_vardnicu(lapa, "kateg")
 
         #izvēlne
         izvkat = izvelne(kategorijas)
-
-        raksti = rakstu_nosaukumi(lapa, izvkat)
-
+        
+        #iegūst kategorijas rakstu nosaukumus un saites uz tiem
+        raksti = izgut_vardnicu(lapa, "rnos", izvkat[1])
+        #izvēlne
         izvraksts = izvelne(raksti)
+        
+        #iegūst raksta saturu (tekstu)
+        saturs = raksts_teksts(lapa, izvraksts[1])
 
-        raksts_teksts(lapa, izvraksts)
+        info = {"nosaukums": izvraksts[0], "saturs": saturs}
 
+        print(info["saturs"])
+        return info
 
+main()
