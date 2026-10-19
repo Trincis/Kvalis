@@ -133,12 +133,14 @@ def piecas_dienas():
     #atgriezt datus?
     return saturs
 
-
-ko = input("0 - tagad, 1 - viena diena, 2 - piecas dienas")
-if ko == '0':
-    laiks_tagad()
-elif ko == '1':
-    diena = int(input("Ievadiet ciparu no 0 - 4 -> 0 - šodien, 4 -> aiz-aiz-parīt"))
-    viena_diena(diena)
-elif ko == '2':
-    piecas_dienas()
+def main():
+    info = None
+    ko = input("0 - tagad, 1 - viena diena, 2 - piecas dienas")
+    if ko == '0':
+        info = laiks_tagad()
+    elif ko == '1':
+        diena = int(input("Ievadiet ciparu no 0 - 4 -> 0 - šodien, 4 -> aiz-aiz-parīt"))
+        info = viena_diena(diena)
+    elif ko == '2':
+        info = piecas_dienas()
+    return info

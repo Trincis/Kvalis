@@ -114,4 +114,5 @@ def main():
         print(info["saturs"])
         return info
 
-main()
+if __name__=="__main__":
+    main()
