@@ -6,7 +6,9 @@ Programmas autors: Katrīna Anna Graudiņa, kg21076
 """
 from info_ieguve import laikaprog, zinas
 from llm import dummy
-from kustibas import daktilemmas
+from kustibas.daktilemmas import Tveriens
+
+t = Tveriens()
 
 def mainmain():
     #lietotāja izvēle ko grib
@@ -24,6 +26,6 @@ def mainmain():
     #apkopojums
     res = dummy.main(info)
     #info izvade uz plaukstas
-    daktilemmas.burtot(res)
+    t.burtot(res)
 
 mainmain()

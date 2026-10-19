@@ -12,7 +12,7 @@ def main(ievads):
         #payload {prompts: ..., max_tok: ..., temp: ..., topp: ..., topk: ...}
     #pieprasījums
     #atgriež rezultātu
-    with open("dummy.txt", encoding="utf-8") as f:
+    with open("/root/Kvalis/src/real/src/llm/dummy.txt", encoding="utf-8") as f:
         txt = f.read()
 
     return txt

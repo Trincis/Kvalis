@@ -19,7 +19,7 @@ SAITE_BAZE = 'https://www.lsm.lv'
 
 def html_izguve(lapa, url=''):
     saite = SAITE_BAZE+url
-    lapa.goto(saite, wait_until='networkidle')
+    lapa.goto(saite, wait_until='domcontentloaded')
     html = lapa.content()    
 
     return BeautifulSoup(html, 'html.parser')

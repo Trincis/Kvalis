@@ -27,9 +27,7 @@ class Tveriens:
         self.grasp_yaml = {}
 
     def _open_yaml(self):
-        tverieni = 'zimes.yaml'
-
-        with open(tverieni, encoding="utf-8") as config_file:
+        with open("/root/Kvalis/src/real/src/kustibas/zimes.yaml", encoding="utf-8") as config_file:
             self.grasp_yaml = yaml.load(config_file, Loader=yaml.FullLoader)
 
     """
@@ -37,36 +35,35 @@ class Tveriens:
      galvenā f-cija?
      ielasa lietotāja ievadītos simbolus un izpilda tos uz rokas daktilā valodā
     """
-    def burtot(self):
+    def burtot(self, l):
         self._open_yaml()
 
         self.pozas_izpilde("atvert")
         
         ok = 1
         
-        while ok:
-            l = input("ievadiet frāzi: ")
-            l = l.lower()
-            for c in l:
-                rospy.loginfo(f"Burts {c} sākts")
-                if c in ('a', 'b', 'c', 'e', 'f', 'g', 'h', 'i', 'l', 'm', 'n', 'o', 'p', 'u', 'v', 'z', '0', '1', '2', '3', '4', '5'):
-                    self.pozas_izpilde(c)
-                    rospy.sleep(1.0)
-                    self.pozas_izpilde("atvert")
-                    rospy.sleep(0.5)
-                elif c in ('ā', 'č', 'd', 'ē', 'ģ', 'ī', 'j', 'k' ,'ķ', 'ļ', 'ņ', 'r', 's', 'š', 't', 'ū', 'ž'):
-                    self.kust_izpilde(c)
-                    if c == 'r':
-                        self.pozas_izpilde("rr")
+        #while ok:
+            #l = input("ievadiet frāzi: ")
+        l = l.lower()
+        for c in l:
+            rospy.loginfo(f"Burts {c} sākts")
+            if c in ('a', 'b', 'c', 'e', 'f', 'g', 'h', 'i', 'l', 'm', 'n', 'o', 'p', 'u', 'v', 'z', '0', '1', '2', '3', '4', '5'):
+                self.pozas_izpilde(c)
+                rospy.sleep(1.0)
+                self.pozas_izpilde("atvert")
+                rospy.sleep(0.5)
+            elif c in ('ā', 'č', 'd', 'ē', 'ģ', 'ī', 'j', 'k' ,'ķ', 'ļ', 'ņ', 'r', 's', 'š', 't', 'ū', 'ž'):
+                self.kust_izpilde(c)
+                if c == 'r':
+                    self.pozas_izpilde("rr")
 
-                    self.pozas_izpilde("atvert")
-                    rospy.sleep(0.5)
-                elif c == '(': self.burts_cipars(1)
-                elif c == ')': self.burts_cipars(2)
-                else:
-                    rospy.sleep(0.5)
-            ko = input("1 - atkārtot, 0 - beigt: ")
-            ok = int(ko)
+                self.pozas_izpilde("atvert")
+                rospy.sleep(0.5)
+            elif c == '(': self.burts_cipars(1)
+            elif c == ')': self.burts_cipars(2)
+            else: rospy.sleep(0.5)
+        #ko = input("1 - atkārtot, 0 - beigt: ")
+        #ok = int(ko)
             
     """
     metode pozas_izpilde(self, grasp)
