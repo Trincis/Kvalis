@@ -5,7 +5,7 @@ Projekta galvenā programma.
 Programmas autors: Katrīna Anna Graudiņa, kg21076
 """
 from info_ieguve import laikaprog, zinas
-from llm import dummy
+from llm import apkopojums
 from kustibas.daktilemmas import Tveriens
 
 t = Tveriens()
@@ -24,7 +24,7 @@ def mainmain():
         info = "šis būs epasts"
     #info dabūšana
     #apkopojums
-    res = dummy.main(info)
+    res = apkopojums.apkopo(info)
     #info izvade uz plaukstas
     t.burtot(res)
 

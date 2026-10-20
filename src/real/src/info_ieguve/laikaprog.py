@@ -4,16 +4,20 @@ laikaprog.py
 Programma ar OpenWeather API pieprasījumiem iegūst laika prognozes datus. 
 Kā rezultātu izvada laika prognozes datus.
 
-pēdējie jauninājumi: 07.10.2026
+pēdējie jauninājumi: 20.10.2026
+Sapratu, ka kods nestrādā :,(
+TODO:
+    salabot
 
 Autors: Katrīna Anna Graudiņa, kg21076
 """
 import requests
+import os
 from datetime import date, datetime, timedelta
 
 tagad = datetime.now()
 
-API_KEY = "c32973165b481c42191e1f316809af50"
+API_KEY = os.getenv("LP_KEY")
 
 pilseta = "Riga"
 
@@ -64,6 +68,9 @@ def laiks_tagad():
 
         print(teksts)
         return teksts
+    else:
+        print("Nav savienojuma")
+        return -1
 """
 f-cija dati_teksta()
  ievieto laikaprognozes API atgrieztos datus izvadāmā teksta veidnē
@@ -130,17 +137,21 @@ def piecas_dienas():
 
         print(str(saturs))
 
-    #atgriezt datus?
-    return saturs
+        #atgriezt datus?
+        return saturs
 
 def main():
-    info = None
-    ko = input("0 - tagad, 1 - viena diena, 2 - piecas dienas")
-    if ko == '0':
-        info = laiks_tagad()
-    elif ko == '1':
-        diena = int(input("Ievadiet ciparu no 0 - 4 -> 0 - šodien, 4 -> aiz-aiz-parīt"))
-        info = viena_diena(diena)
+    info = {"nosaukums": "", "saturs": "", "avots": "lp"}
+    ko = input("1 - tagad, 2 - viena diena, 3 - piecas dienas")
+    if ko == '1':
+        info["saturs"] = laiks_tagad()
     elif ko == '2':
-        info = piecas_dienas()
+        diena = int(input("Ievadiet ciparu no 0 - 4 -> 0 - šodien, 4 -> aiz-aiz-parīt"))
+        info["saturs"] = viena_diena(diena)
+    elif ko == '3':
+        info["saturs"] = piecas_dienas()
     return info
+
+if __name__=="__main__":
+    info = main()
+    print(info["saturs"])

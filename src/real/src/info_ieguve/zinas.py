@@ -109,7 +109,7 @@ def main():
         #iegūst raksta saturu (tekstu)
         saturs = raksts_teksts(lapa, izvraksts[1])
 
-        info = {"nosaukums": izvraksts[0], "saturs": saturs}
+        info = {"nosaukums": izvraksts[0], "saturs": saturs, "avots": "lsm"}
 
         print(info["saturs"])
         return info
