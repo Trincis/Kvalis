@@ -25,6 +25,7 @@ def mainmain():
     #info dabūšana
     #apkopojums
     res = apkopojums.apkopo(info)
+    print(res)
     #info izvade uz plaukstas
     t.burtot(res)
 

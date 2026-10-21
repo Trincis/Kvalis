@@ -1,3 +1,11 @@
+"""
+Programma izveidota: 20.10.2026
+Programma veic pieprasījumu uz hpc esošā textgen palaistā EuroLLM22B
+Programma izveido modelim nosūtāmo uzvedni no uzvedne.txt teksta un padotā mainīgā (vārdnīca) vērtībām
+
+Pēdējās izmaiņas: 21.10.2026 - izveidoju funkciju, kas ievieto iekavas pirms un pēc skaitļiem, kas pierakstīti ar cipariem.
+Programmas autors: Katrīna Anna Graudiņa, kg21076
+"""
 #TODO:
 #uztaisīt, ka kods aizvieto uzvednes.txt esošos {{NOSAUKUMS}} un {{TEKSTS}} (vajadzīgs pēc tam info ievietošanai)
 #
@@ -9,6 +17,22 @@ def ievieto_info(uzvedne, info):
     for a, v in info.items():
         uzvedne = uzvedne.replace("{{"+a.upper()+"}}", str(v))
     return uzvedne
+
+def sagatavo_izvadam(teksts):#vajadzīgs lai norādītu, ka mainās no skaitļiem uz burtiem izvads. Daži burti pārklājas ar cipariem pēc to formas
+    start = 0
+    saturs = ""
+    for idx, c in enumerate(teksts):
+        if c.isnumeric() and not start:
+            start = idx
+            saturs += "("
+            idx+=1
+        elif not c.isnumeric() and start and not c==".":
+            saturs += ")"
+            start = 0
+        else:
+            saturs += c
+
+    return saturs
 
 def apkopo(info):
 
@@ -46,7 +70,7 @@ def apkopo(info):
         dati = json.loads(text)
         saisin = dati["apkopojums"]
 
-        return saisin
+        return sagatavo_izvadam(saisin)
 
     elif info["avots"] in ("lp"):
         return info["saturs"]

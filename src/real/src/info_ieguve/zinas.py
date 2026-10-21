@@ -3,8 +3,10 @@ Programma izveidota: 09.10.2026
 
 Šī programma izgūst informāciju no portāla lsm.lv. 
 
-Pēdējās izmaiņas: 14.10.2026 - tagad ir main() f-cija, kas kā rezultātu atgriež vārdnīcas tipa mainīgo, kas satur raksta nosaukumu un saturu.
+Pēdējās izmaiņas: 21.10.2026 - nomainīju rakstu nosaukumu meklēšanas kritērijiem vienu no daļām no klases vērtības uz article. Tagad arī reģionu sadaļu var aplūkot
 
+TODO:
+    kkas reģionu sadaļā joprojām neiet. Izvēloties 1.rakstu, saite atgriežas tukša
 Autors: Katrīna Anna Graudiņa, kg21076
 '''
 from bs4 import BeautifulSoup
@@ -30,7 +32,7 @@ def izgut_vardnicu(lapa, mode, saite=''):
         atrast = 'body nav .dropdown'
         konkr = 'a'
     elif mode == 'rnos':
-        atrast = 'main .col-12.col-lg-8 a'
+        atrast = 'main article a'
         konkr = 'span'
     else:
         #kļūda
@@ -46,7 +48,7 @@ def izgut_vardnicu(lapa, mode, saite=''):
             nos = tags.text.strip()
             if mode == "kateg":
                 saite = tags.get('href') #nez... šis der kategorijām, bet rakstu nosaukumiem nē. tur ir saite <a> un nosaukums <a>-<span>, so... es nez...
-            elif mode == "rnos":
+            elif mode == "rnos":#reāli nesaprotu kur šim varētu pazust saite...
                 saite = s.get('href')
             if saite:
                 ieguts.update({nos:saite})
@@ -111,7 +113,7 @@ def main():
 
         info = {"nosaukums": izvraksts[0], "saturs": saturs, "avots": "lsm"}
 
-        print(info["saturs"])
+        #print(info["saturs"])
         return info
 
 if __name__=="__main__":
