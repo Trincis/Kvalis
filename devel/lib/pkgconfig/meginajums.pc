@@ -1,4 +1,4 @@
-prefix=/root/kvalim/devel
+prefix=/root/Kvalis/devel
 
 Name: meginajums
 Description: Description of meginajums

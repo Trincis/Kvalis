@@ -1,8 +1,8 @@
-# Install script for directory: /root/kvalim/src
+# Install script for directory: /root/Kvalis/src
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "/root/kvalim/install")
+  set(CMAKE_INSTALL_PREFIX "/root/Kvalis/install")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 
@@ -49,105 +49,105 @@ endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   list(APPEND CMAKE_ABSOLUTE_DESTINATION_FILES
-   "/root/kvalim/install/_setup_util.py")
+   "/root/Kvalis/install/_setup_util.py")
   if(CMAKE_WARN_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(WARNING "ABSOLUTE path INSTALL DESTINATION : ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
   if(CMAKE_ERROR_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(FATAL_ERROR "ABSOLUTE path INSTALL DESTINATION forbidden (by caller): ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
-file(INSTALL DESTINATION "/root/kvalim/install" TYPE PROGRAM FILES "/root/kvalim/build/catkin_generated/installspace/_setup_util.py")
+file(INSTALL DESTINATION "/root/Kvalis/install" TYPE PROGRAM FILES "/root/Kvalis/build/catkin_generated/installspace/_setup_util.py")
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   list(APPEND CMAKE_ABSOLUTE_DESTINATION_FILES
-   "/root/kvalim/install/env.sh")
+   "/root/Kvalis/install/env.sh")
   if(CMAKE_WARN_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(WARNING "ABSOLUTE path INSTALL DESTINATION : ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
   if(CMAKE_ERROR_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(FATAL_ERROR "ABSOLUTE path INSTALL DESTINATION forbidden (by caller): ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
-file(INSTALL DESTINATION "/root/kvalim/install" TYPE PROGRAM FILES "/root/kvalim/build/catkin_generated/installspace/env.sh")
+file(INSTALL DESTINATION "/root/Kvalis/install" TYPE PROGRAM FILES "/root/Kvalis/build/catkin_generated/installspace/env.sh")
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   list(APPEND CMAKE_ABSOLUTE_DESTINATION_FILES
-   "/root/kvalim/install/setup.bash;/root/kvalim/install/local_setup.bash")
+   "/root/Kvalis/install/setup.bash;/root/Kvalis/install/local_setup.bash")
   if(CMAKE_WARN_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(WARNING "ABSOLUTE path INSTALL DESTINATION : ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
   if(CMAKE_ERROR_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(FATAL_ERROR "ABSOLUTE path INSTALL DESTINATION forbidden (by caller): ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
-file(INSTALL DESTINATION "/root/kvalim/install" TYPE FILE FILES
-    "/root/kvalim/build/catkin_generated/installspace/setup.bash"
-    "/root/kvalim/build/catkin_generated/installspace/local_setup.bash"
+file(INSTALL DESTINATION "/root/Kvalis/install" TYPE FILE FILES
+    "/root/Kvalis/build/catkin_generated/installspace/setup.bash"
+    "/root/Kvalis/build/catkin_generated/installspace/local_setup.bash"
     )
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   list(APPEND CMAKE_ABSOLUTE_DESTINATION_FILES
-   "/root/kvalim/install/setup.sh;/root/kvalim/install/local_setup.sh")
+   "/root/Kvalis/install/setup.sh;/root/Kvalis/install/local_setup.sh")
   if(CMAKE_WARN_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(WARNING "ABSOLUTE path INSTALL DESTINATION : ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
   if(CMAKE_ERROR_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(FATAL_ERROR "ABSOLUTE path INSTALL DESTINATION forbidden (by caller): ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
-file(INSTALL DESTINATION "/root/kvalim/install" TYPE FILE FILES
-    "/root/kvalim/build/catkin_generated/installspace/setup.sh"
-    "/root/kvalim/build/catkin_generated/installspace/local_setup.sh"
+file(INSTALL DESTINATION "/root/Kvalis/install" TYPE FILE FILES
+    "/root/Kvalis/build/catkin_generated/installspace/setup.sh"
+    "/root/Kvalis/build/catkin_generated/installspace/local_setup.sh"
     )
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   list(APPEND CMAKE_ABSOLUTE_DESTINATION_FILES
-   "/root/kvalim/install/setup.zsh;/root/kvalim/install/local_setup.zsh")
+   "/root/Kvalis/install/setup.zsh;/root/Kvalis/install/local_setup.zsh")
   if(CMAKE_WARN_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(WARNING "ABSOLUTE path INSTALL DESTINATION : ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
   if(CMAKE_ERROR_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(FATAL_ERROR "ABSOLUTE path INSTALL DESTINATION forbidden (by caller): ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
-file(INSTALL DESTINATION "/root/kvalim/install" TYPE FILE FILES
-    "/root/kvalim/build/catkin_generated/installspace/setup.zsh"
-    "/root/kvalim/build/catkin_generated/installspace/local_setup.zsh"
+file(INSTALL DESTINATION "/root/Kvalis/install" TYPE FILE FILES
+    "/root/Kvalis/build/catkin_generated/installspace/setup.zsh"
+    "/root/Kvalis/build/catkin_generated/installspace/local_setup.zsh"
     )
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   list(APPEND CMAKE_ABSOLUTE_DESTINATION_FILES
-   "/root/kvalim/install/setup.fish;/root/kvalim/install/local_setup.fish")
+   "/root/Kvalis/install/setup.fish;/root/Kvalis/install/local_setup.fish")
   if(CMAKE_WARN_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(WARNING "ABSOLUTE path INSTALL DESTINATION : ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
   if(CMAKE_ERROR_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(FATAL_ERROR "ABSOLUTE path INSTALL DESTINATION forbidden (by caller): ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
-file(INSTALL DESTINATION "/root/kvalim/install" TYPE FILE FILES
-    "/root/kvalim/build/catkin_generated/installspace/setup.fish"
-    "/root/kvalim/build/catkin_generated/installspace/local_setup.fish"
+file(INSTALL DESTINATION "/root/Kvalis/install" TYPE FILE FILES
+    "/root/Kvalis/build/catkin_generated/installspace/setup.fish"
+    "/root/Kvalis/build/catkin_generated/installspace/local_setup.fish"
     )
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   list(APPEND CMAKE_ABSOLUTE_DESTINATION_FILES
-   "/root/kvalim/install/.rosinstall")
+   "/root/Kvalis/install/.rosinstall")
   if(CMAKE_WARN_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(WARNING "ABSOLUTE path INSTALL DESTINATION : ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
   if(CMAKE_ERROR_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(FATAL_ERROR "ABSOLUTE path INSTALL DESTINATION forbidden (by caller): ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
-file(INSTALL DESTINATION "/root/kvalim/install" TYPE FILE FILES "/root/kvalim/build/catkin_generated/installspace/.rosinstall")
+file(INSTALL DESTINATION "/root/Kvalis/install" TYPE FILE FILES "/root/Kvalis/build/catkin_generated/installspace/.rosinstall")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for each subdirectory.
-  include("/root/kvalim/build/gtest/cmake_install.cmake")
-  include("/root/kvalim/build/meginajums/cmake_install.cmake")
-  include("/root/kvalim/build/real/cmake_install.cmake")
+  include("/root/Kvalis/build/gtest/cmake_install.cmake")
+  include("/root/Kvalis/build/meginajums/cmake_install.cmake")
+  include("/root/Kvalis/build/real/cmake_install.cmake")
 
 endif()
 
@@ -159,5 +159,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/root/kvalim/build/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/root/Kvalis/build/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")

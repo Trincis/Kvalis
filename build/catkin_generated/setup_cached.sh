@@ -7,4 +7,5 @@
 # new environment variables
 
 # modified environment variables
-export PWD='/root/kvalim/build'
+export PWD='/root/Kvalis/build'
+export ROS_PACKAGE_PATH='/root/kvalim/src:/root/Kvalis/src:/root/cerams_sanaks/src:/opt/ros/noetic/share'

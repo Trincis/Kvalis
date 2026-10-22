@@ -1,4 +1,4 @@
-prefix=/root/kvalim/install
+prefix=/root/Kvalis/install
 
 Name: meginajums
 Description: Description of meginajums

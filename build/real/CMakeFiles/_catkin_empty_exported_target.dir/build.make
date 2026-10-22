@@ -43,10 +43,10 @@ RM = /usr/bin/cmake -E remove -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /root/kvalim/src
+CMAKE_SOURCE_DIR = /root/Kvalis/src
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /root/kvalim/build
+CMAKE_BINARY_DIR = /root/Kvalis/build
 
 # Utility rule file for _catkin_empty_exported_target.
 
@@ -63,10 +63,10 @@ real/CMakeFiles/_catkin_empty_exported_target.dir/build: _catkin_empty_exported_
 .PHONY : real/CMakeFiles/_catkin_empty_exported_target.dir/build
 
 real/CMakeFiles/_catkin_empty_exported_target.dir/clean:
-	cd /root/kvalim/build/real && $(CMAKE_COMMAND) -P CMakeFiles/_catkin_empty_exported_target.dir/cmake_clean.cmake
+	cd /root/Kvalis/build/real && $(CMAKE_COMMAND) -P CMakeFiles/_catkin_empty_exported_target.dir/cmake_clean.cmake
 .PHONY : real/CMakeFiles/_catkin_empty_exported_target.dir/clean
 
 real/CMakeFiles/_catkin_empty_exported_target.dir/depend:
-	cd /root/kvalim/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /root/kvalim/src /root/kvalim/src/real /root/kvalim/build /root/kvalim/build/real /root/kvalim/build/real/CMakeFiles/_catkin_empty_exported_target.dir/DependInfo.cmake --color=$(COLOR)
+	cd /root/Kvalis/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /root/Kvalis/src /root/Kvalis/src/real /root/Kvalis/build /root/Kvalis/build/real /root/Kvalis/build/real/CMakeFiles/_catkin_empty_exported_target.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : real/CMakeFiles/_catkin_empty_exported_target.dir/depend
 

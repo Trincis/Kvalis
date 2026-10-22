@@ -1,8 +1,8 @@
-# Install script for directory: /root/kvalim/src/meginajums
+# Install script for directory: /root/Kvalis/src/meginajums
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
-  set(CMAKE_INSTALL_PREFIX "/root/kvalim/install")
+  set(CMAKE_INSTALL_PREFIX "/root/Kvalis/install")
 endif()
 string(REGEX REPLACE "/$" "" CMAKE_INSTALL_PREFIX "${CMAKE_INSTALL_PREFIX}")
 
@@ -38,17 +38,17 @@ if(NOT DEFINED CMAKE_CROSSCOMPILING)
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/pkgconfig" TYPE FILE FILES "/root/kvalim/build/meginajums/catkin_generated/installspace/meginajums.pc")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/pkgconfig" TYPE FILE FILES "/root/Kvalis/build/meginajums/catkin_generated/installspace/meginajums.pc")
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/share/meginajums/cmake" TYPE FILE FILES
-    "/root/kvalim/build/meginajums/catkin_generated/installspace/meginajumsConfig.cmake"
-    "/root/kvalim/build/meginajums/catkin_generated/installspace/meginajumsConfig-version.cmake"
+    "/root/Kvalis/build/meginajums/catkin_generated/installspace/meginajumsConfig.cmake"
+    "/root/Kvalis/build/meginajums/catkin_generated/installspace/meginajumsConfig-version.cmake"
     )
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/share/meginajums" TYPE FILE FILES "/root/kvalim/src/meginajums/package.xml")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/share/meginajums" TYPE FILE FILES "/root/Kvalis/src/meginajums/package.xml")
 endif()
 

@@ -43,10 +43,10 @@ RM = /usr/bin/cmake -E remove -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /root/kvalim/src
+CMAKE_SOURCE_DIR = /root/Kvalis/src
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /root/kvalim/build
+CMAKE_BINARY_DIR = /root/Kvalis/build
 
 # Utility rule file for rosgraph_msgs_generate_messages_lisp.
 
@@ -63,10 +63,10 @@ meginajums/CMakeFiles/rosgraph_msgs_generate_messages_lisp.dir/build: rosgraph_m
 .PHONY : meginajums/CMakeFiles/rosgraph_msgs_generate_messages_lisp.dir/build
 
 meginajums/CMakeFiles/rosgraph_msgs_generate_messages_lisp.dir/clean:
-	cd /root/kvalim/build/meginajums && $(CMAKE_COMMAND) -P CMakeFiles/rosgraph_msgs_generate_messages_lisp.dir/cmake_clean.cmake
+	cd /root/Kvalis/build/meginajums && $(CMAKE_COMMAND) -P CMakeFiles/rosgraph_msgs_generate_messages_lisp.dir/cmake_clean.cmake
 .PHONY : meginajums/CMakeFiles/rosgraph_msgs_generate_messages_lisp.dir/clean
 
 meginajums/CMakeFiles/rosgraph_msgs_generate_messages_lisp.dir/depend:
-	cd /root/kvalim/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /root/kvalim/src /root/kvalim/src/meginajums /root/kvalim/build /root/kvalim/build/meginajums /root/kvalim/build/meginajums/CMakeFiles/rosgraph_msgs_generate_messages_lisp.dir/DependInfo.cmake --color=$(COLOR)
+	cd /root/Kvalis/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /root/Kvalis/src /root/Kvalis/src/meginajums /root/Kvalis/build /root/Kvalis/build/meginajums /root/Kvalis/build/meginajums/CMakeFiles/rosgraph_msgs_generate_messages_lisp.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : meginajums/CMakeFiles/rosgraph_msgs_generate_messages_lisp.dir/depend
 

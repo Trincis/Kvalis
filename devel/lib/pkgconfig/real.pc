@@ -1,8 +1,8 @@
-prefix=/root/kvalim/devel
+prefix=/root/Kvalis/devel
 
 Name: real
 Description: Description of real
 Version: 0.0.0
-Cflags: 
+Cflags: -I/root/Kvalis/devel/include
 Libs: -L${prefix}/lib 
 Requires: 

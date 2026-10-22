@@ -43,10 +43,10 @@ RM = /usr/bin/cmake -E remove -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /root/kvalim/src
+CMAKE_SOURCE_DIR = /root/Kvalis/src
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /root/kvalim/build
+CMAKE_BINARY_DIR = /root/Kvalis/build
 
 # Utility rule file for roscpp_generate_messages_eus.
 
@@ -63,10 +63,10 @@ meginajums/CMakeFiles/roscpp_generate_messages_eus.dir/build: roscpp_generate_me
 .PHONY : meginajums/CMakeFiles/roscpp_generate_messages_eus.dir/build
 
 meginajums/CMakeFiles/roscpp_generate_messages_eus.dir/clean:
-	cd /root/kvalim/build/meginajums && $(CMAKE_COMMAND) -P CMakeFiles/roscpp_generate_messages_eus.dir/cmake_clean.cmake
+	cd /root/Kvalis/build/meginajums && $(CMAKE_COMMAND) -P CMakeFiles/roscpp_generate_messages_eus.dir/cmake_clean.cmake
 .PHONY : meginajums/CMakeFiles/roscpp_generate_messages_eus.dir/clean
 
 meginajums/CMakeFiles/roscpp_generate_messages_eus.dir/depend:
-	cd /root/kvalim/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /root/kvalim/src /root/kvalim/src/meginajums /root/kvalim/build /root/kvalim/build/meginajums /root/kvalim/build/meginajums/CMakeFiles/roscpp_generate_messages_eus.dir/DependInfo.cmake --color=$(COLOR)
+	cd /root/Kvalis/build && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /root/Kvalis/src /root/Kvalis/src/meginajums /root/Kvalis/build /root/Kvalis/build/meginajums /root/Kvalis/build/meginajums/CMakeFiles/roscpp_generate_messages_eus.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : meginajums/CMakeFiles/roscpp_generate_messages_eus.dir/depend
 

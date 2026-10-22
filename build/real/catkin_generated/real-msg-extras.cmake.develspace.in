@@ -1,0 +1,2 @@
+set(real_MESSAGE_FILES "/root/Kvalis/devel/share/real/msg/BurtotAction.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg")
+set(real_SERVICE_FILES "")
