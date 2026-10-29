@@ -1,0 +1,121 @@
+"""
+Programma izveidota 26.10.2026
+
+Programma izgūst Gmail epasta vēstules ar Gmail API
+TODO:
+    sataisīt, lai kods vispār kko atgriež.
+
+Autors: Katrīna Anna Graudiņa, kg21076
+"""
+import os.path
+import base64
+from getkey import getkey, keys
+
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
+
+from email.message import EmailMessage
+
+SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]#var lasīt
+
+def pieslegsanas():
+    global creds
+    creds = None
+
+    if os.path.exists("token.json"):
+        creds = Credentials.from_authorized_user_file("token.json", SCOPES)
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file("/root/Kvalis/src/real/src/info_ieguve/credentials.json", SCOPES)
+            creds = flow.run_local_server(port=8080, open_browser=False)
+
+        with open("token.json", "w") as token:
+            token.write(creds.to_json())
+
+def vestulu_saraksts(service, mekle='', birka='INBOX'):
+    res = service.users().messages().list(userId="me", q=mekle, labelIds=birka).execute()
+    vestules = res.get("messages", [])
+
+    dati = []
+
+    for v in vestules:
+        msg = service.users().messages().get(
+                userId="me", id=v["id"], format="metadata",
+                metadataHeaders=["Subject", "From"]
+                ).execute()
+        headers = msg["payload"]["headers"]
+        temas = []
+        sutitaji = []
+
+        for h in headers:
+            if h["name"] == "Subject":
+                temas.append(h["value"])
+            elif h["name"] == "From":
+                sutitaji.append(h["value"])
+
+        dati.append({"id": v["id"], "tēma": temas, "sūtītājs": sutitaji})
+
+    return dati
+
+def izvelne(service, vestules):
+    index = 0
+
+    while True:
+
+        print(f"{vestules[index]['sūtītājs']} - {vestules[index]['tēma']}")
+
+        key = getkey()
+        if key == keys.LEFT:
+            index = (index-1)%len(vestules)
+        elif key == keys.RIGHT:
+            index = (index+1)%len(vestules)
+        elif key == keys.ENTER:
+            saturs = dabut_saturu(service, vestules[index]["id"])
+            return {"nosaukums": vestules[index]['tēma'], "saturs": saturs, "avots": "ep"}
+        else:
+            print("izgāja")#kkā mož loggot šo, bet ne izvadīt uz ekrāna?
+            return 0
+
+def dabut_saturu(service, vid):
+    msg = service.users().messages().get(
+            userId="me", id=vid, format="full"
+            ).execute()
+
+    payload = msg["payload"]
+
+    def dabut_tekstu(dala): #atrod satura daļas un atkodē tās no base64
+        if dala.get("mimeType") == "text/plain" and "data" in dala.get("body", {}):
+            return base64.urlsafe_b64decode(dala["body"]["data"]).decode("utf-8", errors="replace")
+        for apaksa in dala.get("parts", []):
+            teksts = dabut_tekstu(apaksa)
+            if teksts:
+                return teksts
+            else: return None
+
+    saturs = dabut_tekstu(payload)
+    return saturs or "(saturs nav iegūts)"
+
+def main():
+    pieslegsanas()
+
+    try:
+        service = build("gmail", "v1", credentials = creds)
+
+        vestules = vestulu_saraksts(service)
+
+        if not vestules:
+            print("Tukšs")
+        else:
+            saturs = izvelne(service, vestules)
+            return saturs
+    except HttpError as error:
+        #TODO apstrādāt Gmail API kļūdas
+        print(f"Notika kļūda: {error}")
+
+if __name__ == "__main__":
+    main()

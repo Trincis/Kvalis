@@ -23,8 +23,8 @@ def sagatavo_izvadam(teksts):#vajadzīgs lai norādītu, ka mainās no skaitļie
     saturs = ""
     for idx, c in enumerate(teksts):
         if c.isnumeric() and not start:
-            start = idx
-            saturs += "("
+            start = idx+1
+            saturs += "(" + c
             idx+=1
         elif not c.isnumeric() and start and not c==".":
             saturs += ")"
@@ -70,7 +70,7 @@ def apkopo(info):
         dati = json.loads(text)
         saisin = dati["apkopojums"]
 
-        return sagatavo_izvadam(saisin)
+        return sagatavo_izvadam(saisin) #gan jau būs jāatgriež ne vnk saturs, bet arī fakti, lai tos var apskatīt, ja grib (+koda rindiņas)
 
     elif info["avots"] in ("lp"):
         return info["saturs"]

@@ -10,8 +10,10 @@ Noteikumi:
 - "nosaukums": dotā teksta nosaukums, ja tāds ir, null, ja tāda nav
 - "apkopojums": dotās informācijas saīsinājums
 - "fakti": dotā teksta faktu saraksts
+- faktu skaits ir līdz 5
 - Teksta iekšienē izmanto tikai vienpēdiņas (')
-- Saīsinājums satur līdz 500 rakstzīmēm
+- Saīsini pēc iespējas īsi
+- Saglabā satura domu
 <|im_end|>
 
 <|im_start|>user
