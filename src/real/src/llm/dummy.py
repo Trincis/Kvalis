@@ -4,6 +4,9 @@ Dummy (lelles) programma, kas imitē konkretizētāja programmas darbības - sa�
 
 Autors: Katrīna Anna Graudiņa, kg21076
 """
+import os
+import requests
+
 def main(ievads):
     #pieprasījuma satura sagatave:
         #saite uz
@@ -16,3 +19,12 @@ def main(ievads):
         txt = f.read()
 
     return txt
+
+def prove():
+    url = "http://127.0.0.1:5000/v1/internal/model/list"
+    r = requests.get(url)
+    r.raise_for_status()
+
+    print(r.json())
+
+prove()

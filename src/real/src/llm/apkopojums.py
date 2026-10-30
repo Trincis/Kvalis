@@ -13,6 +13,8 @@ import requests
 import os
 import json
 
+MODELIS = "utter-project_EuroLLM-22B-Instruct-2512-Q4_K_M.gguf"
+
 def ievieto_info(uzvedne, info):
     for a, v in info.items():
         uzvedne = uzvedne.replace("{{"+a.upper()+"}}", str(v))
@@ -34,7 +36,25 @@ def sagatavo_izvadam(teksts):#vajadzīgs lai norādītu, ka mainās no skaitļie
 
     return saturs
 
+def ielade_modeli(modelis=MODELIS):
+    payload = {"model_name": modelis}
+    r = requests.post(
+            url="http://127.0.0.1:5000/v1/internal/model/load",
+            json=payload)
+    if r.status_code == 200:
+        return 0
+    else:
+        return -1 #derētu arī pielikt dažādo kļūdu kodu uzrādīšanos...
+
+def modelis_jau_ir(modelis=MODELIS):
+    r=requests.post(url="http://127.0.0.1:5000/v1/internal/model/info")
+    mm = r.json()
+    if mm.get('model_name')==modelis: return 1
+    else: return -1
+
 def apkopo(info):
+    if not modelis_jau_ir():
+        ielade_modeli()
 
     if info["avots"] not in ("lp"):
         url = os.getenv("LLM_URL")

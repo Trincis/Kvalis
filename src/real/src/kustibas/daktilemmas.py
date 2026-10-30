@@ -104,17 +104,21 @@ class Tveriens:
 
         rospy.sleep(0.5)
 
+    """
+    Metode burts_cipars(self, bc) norāda vai nākamie simboli ir burti vai cipari.
+    Metode veidota robotizētās plaukstas kustību ierobežojumu un ciparu un burtu daktilemmu līdzību dēļ.
+    """
     def burts_cipars(self, bc):
         locvert = self.hand_commander.get_current_state() #{'loc_nos': vert}
 
-        if bc == 1:
-            for i in range(6):
-                for l, v in reversed(locvert.items()):
+        if bc == 1: #nākamais būs cipars
+            for i in range(4):
+                for l, v in reversed(locvert.items()): #lai sāk kustību no zeltneša nevis rādītājpirksta
                     if l in ("rh_RFJ3", "rh_MFJ3", "rh_FFJ3"):
                         locvert[l] = v + ((-1)**i * np.sin(np.pi/2))
                         self.hand_commander.move_to_joint_value_target_unsafe(locvert, 0.5)
 
-        elif bc == 2:
+        elif bc == 2: #nākamais būs vārds
             self.pozas_izpilde('burts')
             for i in range(4):
                 for l, v in locvert.items():

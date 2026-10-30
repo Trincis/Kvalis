@@ -59,7 +59,7 @@ def izgut_vardnicu(lapa, mode, saite=''):
 def ir_p_nav_div_class(tag):
     return tag.name == 'p' and not tag.find_parent('div', class_='note align-right')
 
-def raksts_teksts(lapa, saite):
+def raksts(lapa, saite):
     zupa = html_izguve(lapa, saite)
     raksts = ""
 
@@ -68,9 +68,13 @@ def raksts_teksts(lapa, saite):
 
     for r in zupa.find('body').find(class_='article__body').find_all(ir_p_nav_div_class):
         raksts += r.text.strip() + ' '
+
+    #TODO dabū saiti uz attēlu, bet attēlu nevar iegūt pēc tam, kad aizvērts logs
+    tmp = zupa.find('main').find('img')
+    atts = tmp.get('src')
     
     #print(raksts)
-    return raksts
+    return raksts, atts
 
 #testēšanai
 def izvelne(vardnica): #Gan jau var papildnāt ar stāvokļiem (modes), lai atšķiras darbība kā vajag
@@ -109,11 +113,14 @@ def main():
         izvraksts = izvelne(raksti)
         
         #iegūst raksta saturu (tekstu)
-        saturs = raksts_teksts(lapa, izvraksts[1])
+        saturs, atts = raksts(lapa, izvraksts[1])
 
-        info = {"nosaukums": izvraksts[0], "saturs": saturs, "avots": "lsm"}
+        info = {"nosaukums": izvraksts[0], "saturs": saturs, "att": atts, "avots": "lsm"}
 
-        #print(info["saturs"])
+        #TODO attēlu nevar dabūt pēc tam, kad aizvērts logs
+        print(info["att"])
+        r = requests.get(info["att"], allow_redirects=True)
+        print(r.ok)
         return info
 
 if __name__=="__main__":
