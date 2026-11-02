@@ -3,7 +3,7 @@ Programma izveidota: 20.10.2026
 Programma veic pieprasījumu uz hpc esošā textgen palaistā EuroLLM22B
 Programma izveido modelim nosūtāmo uzvedni no uzvedne.txt teksta un padotā mainīgā (vārdnīca) vērtībām
 
-Pēdējās izmaiņas: 21.10.2026 - izveidoju funkciju, kas ievieto iekavas pirms un pēc skaitļiem, kas pierakstīti ar cipariem.
+Pēdējās izmaiņas: 02.11.2026 - pievienoju attēlu apstrādi. Tagad kā rezultātu atgriež visu vārdnīcu nevis tikai apkopojumu
 Programmas autors: Katrīna Anna Graudiņa, kg21076
 """
 #TODO:
@@ -12,6 +12,7 @@ Programmas autors: Katrīna Anna Graudiņa, kg21076
 import requests
 import os
 import json
+import llm.bildem
 
 MODELIS = "utter-project_EuroLLM-22B-Instruct-2512-Q4_K_M.gguf"
 
@@ -49,14 +50,15 @@ def ielade_modeli(modelis=MODELIS):
 def modelis_jau_ir(modelis=MODELIS):
     r=requests.post(url="http://127.0.0.1:5000/v1/internal/model/info")
     mm = r.json()
-    if mm.get('model_name')==modelis: return 1
-    else: return -1
+    if mm.get('model_name')==modelis: return True
+    else: return False
 
 def apkopo(info):
-    if not modelis_jau_ir():
-        ielade_modeli()
-
     if info["avots"] not in ("lp"):
+        if not modelis_jau_ir():
+            r = ielade_modeli()
+            print(modelis_jau_ir())
+
         url = os.getenv("LLM_URL")
 
         headers = {
@@ -83,17 +85,20 @@ def apkopo(info):
                 json=payload
                 )
 
-        print("Statuss:", response.status_code)
-        print("Atbilde:", response.json())
+        #print("Statuss:", response.status_code)
+        #print("Atbilde:", response.json())
 
         text = response.json()["choices"][0]["text"]
         dati = json.loads(text)
-        saisin = dati["apkopojums"]
 
-        return sagatavo_izvadam(saisin) #gan jau būs jāatgriež ne vnk saturs, bet arī fakti, lai tos var apskatīt, ja grib (+koda rindiņas)
+        dati["apkopojums"] = sagatavo_izvadam(dati["apkopojums"])
+        dati["fakti"] = sagatavo_izvadam(dati["fakti"])
+
+        return dati
 
     elif info["avots"] in ("lp"):
-        return info["saturs"]
+        #mož kkā jāpārsauc saturs par kkādu teksts, lai tālāk arī var visu vienādi sūtīt?
+        return info
 
     else:
         print("nepazīstu tādu")

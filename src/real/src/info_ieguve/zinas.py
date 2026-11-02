@@ -70,7 +70,7 @@ def raksts(lapa, saite):
         raksts += r.text.strip() + ' '
 
     #TODO dabū saiti uz attēlu, bet attēlu nevar iegūt pēc tam, kad aizvērts logs
-    tmp = zupa.find('main').find('img')
+    tmp = zupa.find('article').find('img')
     atts = tmp.get('src')
     
     #print(raksts)
@@ -119,8 +119,8 @@ def main():
 
         #TODO attēlu nevar dabūt pēc tam, kad aizvērts logs
         print(info["att"])
-        r = requests.get(info["att"], allow_redirects=True)
-        print(r.ok)
+        #r = requests.get(info["att"], allow_redirects=True)
+        #print(r.ok)
         return info
 
 if __name__=="__main__":

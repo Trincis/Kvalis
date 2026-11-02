@@ -5,7 +5,7 @@ Projekta galvenā programma.
 Programmas autors: Katrīna Anna Graudiņa, kg21076
 """
 from info_ieguve import laikaprog, zinas, epasts
-from llm import apkopojums
+from llm import apkopojums, bildem
 from kustibas.daktilemmas import Tveriens
 
 t = Tveriens()
@@ -21,10 +21,20 @@ def mainmain():
         info = zinas.main()
     elif ko == '3':#epasts
         info = epasts.main()
+
+    rezultats = {}
+    #normalizācija
+    if info["att"] != None:
+        bilde = bildem.aprakstam(info["att"])
+
     #apkopojums
-    res = apkopojums.apkopo(info)
-    print(res)
+    apkopots = apkopojums.apkopo(info)
+
+    rezultats = apkopots
+    rezultats.update({"attēls": bilde})
+
+    print(str(rezultats))
     #info izvade uz plaukstas
-    t.burtot(res)
+    t.burtot(rezultats["apkopojums"])
 
 mainmain()
