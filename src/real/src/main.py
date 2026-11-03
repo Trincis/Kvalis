@@ -24,8 +24,8 @@ def mainmain():
 
     rezultats = {}
     #normalizācija
-    if info["att"] != None:
-        bilde = bildem.aprakstam(info["att"])
+    if info["atts"] != None:
+        bilde = bildem.aprakstam(info["attēls"])
 
     #apkopojums
     apkopots = apkopojums.apkopo(info)

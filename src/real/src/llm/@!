@@ -1,0 +1,67 @@
+import os
+import requests
+import json
+
+MODELIS="Qwen2.5-VL-7B-Instruct-Q4_0.gguf"
+
+def modelis_jau_ir(mod):
+    r=requests.post(url="http://127.0.0.1:5000/v1/internal/model/info")
+    mm = r.json()
+    if mm.get('model_name')==mod: return True
+    else: return False
+
+def ielade_modeli(mod):
+    payload = {"model_name": mod}
+    r = requests.post(
+            url="http://127.0.0.1:5000/v1/internal/model/load",
+            json=payload)
+    if r.status_code == 200:
+        return 0
+    else:
+        return -1 #derētu arī pielikt dažādo kļūdu kodu uzrādīšanos...
+
+def aprakstam(att):
+    if not modelis_jau_ir(MODELIS):
+        ielade_modeli(MODELIS)
+
+    url = os.getenv("LLM_URL")
+    #sagatavo uzvedni ar attēla saiti(?)
+    with open("/root/Kvalis/src/real/src/llm/buzvedne.txt", encoding="utf-8") as f:
+        paraugs = f.read()
+
+    #sagatavo uzvedni ar attēla saiti(?)
+    uzvedne = paraugs.replace("{{ATT}}", att)
+    #uzvedne = paraugs.splitlines()
+    #pieprasījums!
+    headers = {
+                "Content-Type": "application/json"
+                }
+
+    payload = {
+                "prompt": uzvedne,
+                "max_tokens": 512,
+                "temperature": 0.2,
+                "top_p": 0.95,
+                "top_k": 20
+                }
+    
+    resp = requests.post(
+            url,
+            headers=headers,
+            json=payload
+            )
+    #atbildes apstrāde
+    #atbilde = resp.json()['choices'][0]['text']
+    #atgriež rezultātu
+    print(str(resp.json()))
+    return atbilde
+
+def main():
+    url = "https://static.lsm.lv/media/2025/03/large/1/pxmj.jpg"
+    
+    teksts = aprakstam(url)
+
+    #print(teksts)
+
+
+main()

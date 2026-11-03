@@ -12,6 +12,7 @@ Autors: Katrīna Anna Graudiņa, kg21076
 from bs4 import BeautifulSoup
 import requests
 from playwright.sync_api import sync_playwright #lsm.lv neļauj vnk noskrāpēt visu informaciju, tāpēc lapu atver pārlūkā un tādā veidā piekļūst datiem.
+import base64
 
 #testēšanai
 from getkey import getkey, keys
@@ -72,9 +73,10 @@ def raksts(lapa, saite):
     #TODO dabū saiti uz attēlu, bet attēlu nevar iegūt pēc tam, kad aizvērts logs
     tmp = zupa.find('article').find('img')
     atts = tmp.get('src')
+    att64 = attels(lapa, atts)
     
     #print(raksts)
-    return raksts, atts
+    return raksts, atts, att64
 
 #testēšanai
 def izvelne(vardnica): #Gan jau var papildnāt ar stāvokļiem (modes), lai atšķiras darbība kā vajag
@@ -97,6 +99,20 @@ def izvelne(vardnica): #Gan jau var papildnāt ar stāvokļiem (modes), lai atš
         else:
             return
 
+def attels(lapa, atts):
+    res = lapa.context.request.get(atts, headers={"Referer": lapa.url})
+    if not res.ok:
+        raise ValueError(f"lejupielādes kļūda: {res.status}")
+    print("page closed? ", lapa.is_closed())#pārbaudei
+    att_b = res.body()
+    att_64 = base64.b64encode(att_b).decode("ascii")
+    #pārbaude
+    ctype = res.headers.get("content-type", "")
+    if not ctype.startswith("image/"):
+        raise ValueError(f"nav attēls: {ctype}")
+
+    return att_64
+
 def main():
     with sync_playwright() as p:
         parluks = p.firefox.launch(headless=False)
@@ -113,12 +129,12 @@ def main():
         izvraksts = izvelne(raksti)
         
         #iegūst raksta saturu (tekstu)
-        saturs, atts = raksts(lapa, izvraksts[1])
+        saturs, atts, att_64 = raksts(lapa, izvraksts[1])
 
-        info = {"nosaukums": izvraksts[0], "saturs": saturs, "att": atts, "avots": "lsm"}
+        info = {"nosaukums": izvraksts[0], "saturs": saturs, "atts": atts, "attēls": att_64, "avots": "lsm"}
 
         #TODO attēlu nevar dabūt pēc tam, kad aizvērts logs
-        print(info["att"])
+        print(info["atts"])
         #r = requests.get(info["att"], allow_redirects=True)
         #print(r.ok)
         return info

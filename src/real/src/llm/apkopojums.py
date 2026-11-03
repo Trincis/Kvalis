@@ -86,7 +86,7 @@ def apkopo(info):
                 )
 
         #print("Statuss:", response.status_code)
-        #print("Atbilde:", response.json())
+        print("Atbilde:", response.json())
 
         text = response.json()["choices"][0]["text"]
         dati = json.loads(text)
