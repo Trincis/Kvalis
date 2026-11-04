@@ -11,6 +11,7 @@ from kustibas.daktilemmas import Tveriens
 t = Tveriens()
 
 def mainmain():
+    rospy.init_node("burtot", anonymous=True)
     #lietotāja izvēle ko grib
     ko = 0
     ko = input("1 - laika prognoze, 2 - ziņas, 3 - epasts")
@@ -25,7 +26,7 @@ def mainmain():
     rezultats = {}
     #normalizācija
     if info["atts"] != None:
-        bilde = bildem.aprakstam(info["attēls"])
+        bilde = bildem.aprakstam(info["nosaukums"], info["atts"])
 
     #apkopojums
     apkopots = apkopojums.apkopo(info)

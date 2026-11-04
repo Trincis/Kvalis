@@ -54,7 +54,7 @@ CMAKE_BINARY_DIR = /root/Kvalis/build
 include real/CMakeFiles/_real_generate_messages_check_deps_BurtotActionGoal.dir/progress.make
 
 real/CMakeFiles/_real_generate_messages_check_deps_BurtotActionGoal:
-	cd /root/Kvalis/build/real && ../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py real /root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg real/BurtotGoal:actionlib_msgs/GoalID:std_msgs/Header
+	cd /root/Kvalis/build/real && ../catkin_generated/env_cached.sh /usr/bin/python3 /opt/ros/noetic/share/genmsg/cmake/../../../lib/genmsg/genmsg_check_deps.py real /root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg real/BurtotGoal:std_msgs/Header:actionlib_msgs/GoalID
 
 _real_generate_messages_check_deps_BurtotActionGoal: real/CMakeFiles/_real_generate_messages_check_deps_BurtotActionGoal
 _real_generate_messages_check_deps_BurtotActionGoal: real/CMakeFiles/_real_generate_messages_check_deps_BurtotActionGoal.dir/build.make

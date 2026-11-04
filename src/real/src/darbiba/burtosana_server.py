@@ -9,44 +9,52 @@ Autors: Katrīna Anna Graudiņa, kg21076
 """
 import rospy
 import actionlib
-from kustibas.daktilemmas import Tveriens
+from real.src.kustibas.daktilemmas import Tveriens
 
-import real.msg
+from real.msg import BurtotFeedback, BurtotResult, BurtotAction
 
 class burtoServeris():
     def __init__(self):
-        self.action_server = actionlib.SimpleActionServer('burtojam', real.msg.BurtotAction, execute_cb=self.izpildit, auto_start=False)
-        self.action_server.start()
-        self.t = Tveriens()
-        self.burtots = None #None - nav sākts, False - sākts, nav pabeigts, True - pabeigts
+        self._burto = Tveriens()
+        self._feedback = BurtotFeedback()
+        self._result = BurtotResult()
+        self._server = actionlib.SimpleActionServer('burtojam', BurtotAction, execute_cb=self.izpildit, auto_start=False)
+        self._server.start()
+
         rospy.loginfo("darbības serveris tiek sāknēts")
 
     def izpildit(self, goal):
 
-        self.burtots = False
+        teksts = goal.text
+        rospy.loginfo("burtos: "+teksts) #izvada termināli, ko burtos
 
-        for i.letter in enumerate(goal.text.lower())
-        #ja grib apturēt burtošanu pirms tā ir pabeigta
-        if self.is_preempt_requested():#pieprasa priekšlaicīgu pārtraukšanu
-            self.beigt_kustibu() #pārtrauc
-            self.action_server.set_preempted() #dod atzīmi "pārtraukts"
-            return
-
-        self.t.burtot(letter) #varētu izveidot/pārveidot burtošanas metodi par burtu atveidošanas metodi. 1 kopīga metode, lai nav 100 rindiņu loģika.
-        self.action_server.publish_feedback(BurtotFeedback(izvada_burtu=letter))
-        
-        rate = rospy.Rate(50)
-        while not self.pabeigts(): #nevis metodi bet vnk kādu bool tipa iekšējo mainīgo?
-            if self.action_server.is_preempt_requested():
-                self.beigt_kustibu()
-                self.action_server.set_preempted()
+        for i, burts in enumerate(teksts.lower()):
+            #ja grib apturēt burtošanu pirms tā ir pabeigta
+            if self._server.is_preempt_requested() or rospy.is_shutdown():#pieprasa priekšlaicīgu pārtraukšanu
+                self.beigt_kustibu() #pārtrauc
+                self._result.done = False
+                self._server.set_preempted(self._result, "burtošana pārtraukta") #dod atzīmi "pārtraukts"
                 return
-            rate.sleep()
 
-        self.action_server.set_succeeded(BurtotResult(ok=True))
+            self._feedback.secigs = i
+            self._server.publish_feedback(self._feedback)
 
-def beigt_kustibu(self): #TODO pārtraukt kustību kkā
-    self.hand_commander.send_stop_trajectory_unsafe()
+            self._burto.burtiem(burts) #pa burtam burtošana. TODO jāuztaisa Tveriens klases metode šim
+        
+        if self._server.is_preempt_requested(): #vai prasa pārtraukt?
+            self.beigt_kustibu()
+            self._result.done = False
+            self._server.set_preempted(self._result, "burtošana pārtraukta")
+            return
+            rospy.sleep()
 
-def pabeigts(self): #TODO dod ziņu, ka kustība ir pabeigta
-    #pārbauda, ka teksts ir pabeigts? vai šim vajag atsevišķu metodi? - nedomāju
+        self._result.done = True
+        self._server.set_succeeded(self._result)
+
+    def beigt_kustibu(self): #TODO pārtraukt kustību kkā
+        self._burto.hand_commander.send_stop_trajectory_unsafe()
+
+if __name__ == '__main__':
+    rospy.init_node('burtot')
+    server = burtoServeris()
+    rospy.spin()

@@ -18,7 +18,7 @@ from geometry_msgs.msg import Pose
 from copy import deepcopy
 from moveit_msgs.msg import RobotTrajectory
 
-rospy.init_node("zimes", anonymous=True)
+#rospy.init_node("zimes", anonymous=True)
 
 class Tveriens:
 #konstruktors

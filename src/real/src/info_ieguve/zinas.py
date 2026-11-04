@@ -73,10 +73,10 @@ def raksts(lapa, saite):
     #TODO dabū saiti uz attēlu, bet attēlu nevar iegūt pēc tam, kad aizvērts logs
     tmp = zupa.find('article').find('img')
     atts = tmp.get('src')
-    att64 = attels(lapa, atts)
+    #att64 = attels(lapa, atts)
     
     #print(raksts)
-    return raksts, atts, att64
+    return raksts, atts, #att64
 
 #testēšanai
 def izvelne(vardnica): #Gan jau var papildnāt ar stāvokļiem (modes), lai atšķiras darbība kā vajag
@@ -129,9 +129,9 @@ def main():
         izvraksts = izvelne(raksti)
         
         #iegūst raksta saturu (tekstu)
-        saturs, atts, att_64 = raksts(lapa, izvraksts[1])
+        saturs, atts = raksts(lapa, izvraksts[1])
 
-        info = {"nosaukums": izvraksts[0], "saturs": saturs, "atts": atts, "attēls": att_64, "avots": "lsm"}
+        info = {"nosaukums": izvraksts[0], "saturs": saturs, "atts": atts, "avots": "lsm"}
 
         #TODO attēlu nevar dabūt pēc tam, kad aizvērts logs
         print(info["atts"])
