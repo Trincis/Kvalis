@@ -6,12 +6,13 @@ Autors: Katrīna Anna Graudiņa
 '''
 import requests
 from datetime import datetime, timedelta
-import pytz
+#import pytz
 from kustibas.zimes import Tveriens
 import rospy
+import os
 
 #kkā jāizņem
-API_KEY = "c32973165b481c42191e1f316809af50"
+API_KEY = os.getenv("LP_KEY") 
 
 tagad = datetime.now()
 t = Tveriens()
@@ -31,9 +32,9 @@ def laiks_tagad(t):
         f"https://api.openweathermap.org/data/2.5/weather?q={pilseta}&appid={API_KEY}&units=metric&lang=la") #prasījuma izsaukums
 
     #Pārveido laiku uz Rīgas laiku (laika zonas 'n stuff)
-    laikaz = pytz.timezone('Europe/Riga')
-    rigal = tagad.astimezone(laikaz)
-    laiks = rigal.strftime("%H:%M:%S")
+    #laikaz = pytz.timezone('Europe/Riga')
+    #rigal = tagad.astimezone(laikaz)
+    laiks = tagad.strftime("%H:%M:%S")
     print("Pareizs laiks: ", laiks)
 
     #print(weather_data.status_code) #vnk pārbaudīt kāds ir savienojuma statuss

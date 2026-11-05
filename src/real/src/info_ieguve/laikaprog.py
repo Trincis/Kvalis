@@ -4,16 +4,14 @@ laikaprog.py
 Programma ar OpenWeather API pieprasījumiem iegūst laika prognozes datus. 
 Kā rezultātu izvada laika prognozes datus.
 
-pēdējie jauninājumi: 20.10.2026
-Sapratu, ka kods nestrādā :,(
-TODO:
-    salabot
+Pēdējie jauninājumi: 05.11.2026 - pievienoju publiskotāju, lai publiskotu tekstu ros tēmā; Pārstrukturizēju visu, kur notika dienas aprēķini.
 
 Autors: Katrīna Anna Graudiņa, kg21076
 """
 import requests
 import os
 from datetime import date, datetime, timedelta
+from getkey import getkey, keys
 
 tagad = datetime.now()
 
@@ -106,10 +104,12 @@ def dati_teksta(diena, prog_dati):
 f-cija piecas_dienas()
  kā rezultātu atgriež simbolu virkni, kas satur izvadāmo tekstu par vienas izvēlētās dienas laika prognozi
 """
-def viena_diena(d): #0 - šodien, 1 - rīt, 4 - aiz-aiz-parīt
+def viena_diena(dienas): #0 - šodien, 1 - rīt, 4 - aiz-aiz-parīt
+    #dienu izvēlne (iegūst dienu)
+    diena, idx = izvelne(dienas)
     prog_dati = requests.get(
         f"https://api.openweathermap.org/data/2.5/forecast?q={pilseta}&appid={API_KEY}&units=metric&lang=la")
-    diena = (tagad + timedelta(days = d)).date()
+    #diena = (tagad + timedelta(days = d)).date()
 
     saturs = dati_teksta(diena, prog_dati)
     
@@ -121,35 +121,65 @@ def viena_diena(d): #0 - šodien, 1 - rīt, 4 - aiz-aiz-parīt
 f-cija piecas_dienas()
  kā rezultātu atgriež sarakstu ar simbolu virknēm, kas satur izvadāmo tekstu par piecu dienu laika prognozi
 """
-def piecas_dienas():
+def piecas_dienas(dienas):
+    #print("Piecas dienas")
     prog_dati = requests.get(
         f"https://api.openweathermap.org/data/2.5/forecast?q={pilseta}&appid={API_KEY}&units=metric&lang=la")
     if prog_dati.status_code == 200:
         
-        saturs = []
+        saturs = {}
         #Dabūt katrai dienai datus (kopums[{diena},{diena1},{diena2},...])
-        for i in range(5):
-            diena = (tagad + timedelta(days = i)).date()
-            
+        for diena in dienas:
+            #diena = (tagad + timedelta(days = i)).date()
+            #print(diena)
+            #print(str(prog_dati))
             teksts = dati_teksta(diena, prog_dati)
             
-            saturs.append(teksts)
+            saturs.update({diena: teksts})
 
         print(str(saturs))
 
         #atgriezt datus?
-        return saturs
+        return saturs #jāpārveido, tā, ka normāli izvada. mož pat arī ar izvēlni un satura izdrukāšanu? idk
 
-def main():
-    info = {"nosaukums": "", "saturs": "", "avots": "lp"}
-    ko = input("1 - tagad, 2 - viena diena, 3 - piecas dienas")
-    if ko == '1':
+def dabut_dienas():
+    dienas = []
+    for i in range(5):
+        dienas.append((tagad+timedelta(days = i)).date())
+    return dienas
+
+def izvelne(sar, pub):
+    index = 0
+
+    while True:
+        print(sar[index])
+        pub.publish(sar[index])
+
+        key = getkey()
+
+        if key == keys.RIGHT:
+            index = (index+1)%len(sar)
+        elif key == keys.LEFT:
+            index = (index-1)%len(sar)
+        elif key == keys.ENTER:
+            return sar[index], index+1
+        else: return
+
+def main(pub=None):
+    dienas = dabut_dienas()
+    info = {"nosaukums": "", "saturs": "", "atts": None, "avots": "lp"}
+    izv, ko = izvelne(["šobrīd", "viena diena", "piecas dienas"], pub)#pārveidot saskarni uz to getkeys? lai var ar like 4 pogām visu izvēlēties?
+    if ko == 1:
+        info["nosaukums"] = "šobrīd"
         info["saturs"] = laiks_tagad()
-    elif ko == '2':
-        diena = int(input("Ievadiet ciparu no 0 - 4 -> 0 - šodien, 4 -> aiz-aiz-parīt"))
-        info["saturs"] = viena_diena(diena)
-    elif ko == '3':
-        info["saturs"] = piecas_dienas()
+    elif ko == 2:
+        info["nosaukums"] = "diena"
+        #diena = int(input("Ievadiet ciparu no 0 - 4 -> 0 - šodien, 4 -> aiz-aiz-parīt")) #tbh te arī var vnk bīdīšanas izvēlni uztaisīt. +ar datumiem ne "aizaizparīt"
+        info["saturs"] = viena_diena(dienas)
+    elif ko == 3:
+        info["nosaukums"] = "5dienas"
+        saturs = piecas_dienas(dienas)
+        info["saturs"] = saturs
     return info
 
 if __name__=="__main__":

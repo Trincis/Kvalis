@@ -13,6 +13,8 @@ from bs4 import BeautifulSoup
 import requests
 from playwright.sync_api import sync_playwright #lsm.lv neļauj vnk noskrāpēt visu informaciju, tāpēc lapu atver pārlūkā un tādā veidā piekļūst datiem.
 import base64
+from std_msgs.msg import String
+import rospy
 
 #testēšanai
 from getkey import getkey, keys
@@ -78,8 +80,8 @@ def raksts(lapa, saite):
     #print(raksts)
     return raksts, atts, #att64
 
-#testēšanai
-def izvelne(vardnica): #Gan jau var papildnāt ar stāvokļiem (modes), lai atšķiras darbība kā vajag
+
+def izvelne(vardnica, pub): #Gan jau var papildnāt ar stāvokļiem (modes), lai atšķiras darbība kā vajag
     index = 0
 
     while True:
@@ -87,6 +89,7 @@ def izvelne(vardnica): #Gan jau var papildnāt ar stāvokļiem (modes), lai atš
         nos, saite = items[index]
 
         print(nos)
+        pub.publish(nos)
 
         key = getkey()
 
@@ -113,7 +116,11 @@ def attels(lapa, atts):
 
     return att_64
 
-def main():
+def main(pub=None):
+    #if not rospy.core.is_initialized("burtot"):
+    #    rospy.init_node("burtot", anonymous=True)
+    #    pub = rospy.Publisher('/burtot/teksts', String, queue_size=10)
+
     with sync_playwright() as p:
         parluks = p.firefox.launch(headless=False)
         lapa = parluks.new_page()
@@ -121,12 +128,12 @@ def main():
         kategorijas = izgut_vardnicu(lapa, "kateg")
 
         #izvēlne
-        izvkat = izvelne(kategorijas)
+        izvkat = izvelne(kategorijas, pub)
         
         #iegūst kategorijas rakstu nosaukumus un saites uz tiem
         raksti = izgut_vardnicu(lapa, "rnos", izvkat[1])
         #izvēlne
-        izvraksts = izvelne(raksti)
+        izvraksts = izvelne(raksti, pub)
         
         #iegūst raksta saturu (tekstu)
         saturs, atts = raksts(lapa, izvraksts[1])

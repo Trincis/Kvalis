@@ -2,6 +2,8 @@
 Programma izveidota 26.10.2026
 
 Programma izgūst Gmail epasta vēstules ar Gmail API
+
+Pēdējās izmaiņas: 05.11.2026 - publiskošana uz tēmu pievienota
 TODO:
     sataisīt, lai kods vispār kko atgriež.
 
@@ -18,6 +20,9 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 from email.message import EmailMessage
+
+from std_msgs.msg import String
+import rospy
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]#var lasīt
 
@@ -62,12 +67,13 @@ def vestulu_saraksts(service, mekle='', birka='INBOX'):
 
     return dati
 
-def izvelne(service, vestules):
+def izvelne(service, vestules, pub):
     index = 0
 
     while True:
 
         print(f"{vestules[index]['sūtītājs']} - {vestules[index]['tēma']}")
+        pub.publish(f"{vestules[index]['sūtītājs']} - {vestules[index]['tēma']}")
 
         key = getkey()
         if key == keys.LEFT:
@@ -76,7 +82,7 @@ def izvelne(service, vestules):
             index = (index+1)%len(vestules)
         elif key == keys.ENTER:
             saturs = dabut_saturu(service, vestules[index]["id"])
-            return {"nosaukums": vestules[index]['tēma'], "saturs": saturs, "avots": "ep"}
+            return {"nosaukums": vestules[index]['tēma'], "saturs": saturs, "atts": None, "avots": "ep"}
         else:
             print("izgāja")#kkā mož loggot šo, bet ne izvadīt uz ekrāna?
             return 0
@@ -100,7 +106,7 @@ def dabut_saturu(service, vid):
     saturs = dabut_tekstu(payload)
     return saturs or "(saturs nav iegūts)"
 
-def main():
+def main(pub=None):
     pieslegsanas()
 
     try:
@@ -110,12 +116,14 @@ def main():
 
         if not vestules:
             print("Tukšs")
+            pub.publish("Tukšs")
         else:
-            saturs = izvelne(service, vestules)
+            saturs = izvelne(service, vestules, pub)
             return saturs
     except HttpError as error:
         #TODO apstrādāt Gmail API kļūdas
         print(f"Notika kļūda: {error}")
+        pub.publish(f"Notika kļūda: {error}")
 
 if __name__ == "__main__":
     main()
