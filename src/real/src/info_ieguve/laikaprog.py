@@ -167,7 +167,7 @@ def izvelne(sar, pub):
 
 def main(pub=None):
     dienas = dabut_dienas()
-    info = {"nosaukums": "", "saturs": "", "atts": None, "avots": "lp"}
+    info = {"nosaukums": "", "saturs": "", "fakti": None, "atts": None, "avots": "lp"}
     izv, ko = izvelne(["šobrīd", "viena diena", "piecas dienas"], pub)#pārveidot saskarni uz to getkeys? lai var ar like 4 pogām visu izvēlēties?
     if ko == 1:
         info["nosaukums"] = "šobrīd"

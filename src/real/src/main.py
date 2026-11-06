@@ -2,7 +2,7 @@
 Programma izveidota: 19.10.2026
 Projekta galvenā programma.
 
-Pēdējās izmaiņas: 05.11.2026 - pievienots publiskotājs, lai nosūtītu tekstus izvadīšanai uz robotplaukstas, pamainīts izvads pie 5 dienu laika prognozes
+Pēdējās izmaiņas: 06.11.2026 - uzlaboju informācijas izvadu, pievienoju faktu izvadu?
 
 Programmas autors: Katrīna Anna Graudiņa, kg21076
 """
@@ -43,11 +43,23 @@ def mainmain():
 
     print(str(rezultats))
     #info izvade uz plaukstas
+    print(str(rezultats))
     if rezultats["avots"] != "lp":
         pub.publish(rezultats["apkopojums"])
+        #kkā jādabū, ka pagaida burtošanas beigas
+        pub.publish("Vēlaties vairāk informācijas?")
+        print("Vēlaties vairāk informācijas? (1) - jā, (0) - nē")
+        atsl = getkey()
+        if atsl == keys.N1:
+            #izvada faktus uz plaukstas
+            pub.publish(str(rezultats["fakti"]))
+        #else: continue
+
+
     elif rezultats["avots"] == "lp":
         if not rezultats["nosaukums"] == "5dienas":
             pub.publish(rezultats["saturs"])
+            print(rezultats["saturs"])
         elif rezultats["nosaukums"] == "5dienas": #izvade ar izvēlni, lai nav vnk liels informācijas blāķis
             dat = list(rezultats["saturs"].keys())
             info = list(rezultats["saturs"].values())
@@ -67,8 +79,6 @@ def mainmain():
                     print(str(info[index]))
                     pub.publish(str(info[index]))
                 else: ok = False
-
-
 
 
 mainmain()

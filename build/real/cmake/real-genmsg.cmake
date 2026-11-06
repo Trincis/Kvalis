@@ -19,7 +19,7 @@ add_custom_target(real_generate_messages ALL)
 
 get_filename_component(_filename "/root/Kvalis/devel/share/real/msg/BurtotAction.msg" NAME_WE)
 add_custom_target(_real_generate_messages_check_deps_${_filename}
-  COMMAND ${CATKIN_ENV} ${PYTHON_EXECUTABLE} ${GENMSG_CHECK_DEPS_SCRIPT} "real" "/root/Kvalis/devel/share/real/msg/BurtotAction.msg" "actionlib_msgs/GoalStatus:real/BurtotActionFeedback:real/BurtotActionResult:real/BurtotResult:real/BurtotFeedback:real/BurtotGoal:real/BurtotActionGoal:actionlib_msgs/GoalID:std_msgs/Header"
+  COMMAND ${CATKIN_ENV} ${PYTHON_EXECUTABLE} ${GENMSG_CHECK_DEPS_SCRIPT} "real" "/root/Kvalis/devel/share/real/msg/BurtotAction.msg" "real/BurtotActionResult:real/BurtotFeedback:real/BurtotResult:actionlib_msgs/GoalID:real/BurtotActionGoal:actionlib_msgs/GoalStatus:std_msgs/Header:real/BurtotGoal:real/BurtotActionFeedback"
 )
 
 get_filename_component(_filename "/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg" NAME_WE)
@@ -34,7 +34,7 @@ add_custom_target(_real_generate_messages_check_deps_${_filename}
 
 get_filename_component(_filename "/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg" NAME_WE)
 add_custom_target(_real_generate_messages_check_deps_${_filename}
-  COMMAND ${CATKIN_ENV} ${PYTHON_EXECUTABLE} ${GENMSG_CHECK_DEPS_SCRIPT} "real" "/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg" "actionlib_msgs/GoalStatus:real/BurtotFeedback:std_msgs/Header:actionlib_msgs/GoalID"
+  COMMAND ${CATKIN_ENV} ${PYTHON_EXECUTABLE} ${GENMSG_CHECK_DEPS_SCRIPT} "real" "/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg" "actionlib_msgs/GoalStatus:std_msgs/Header:real/BurtotFeedback:actionlib_msgs/GoalID"
 )
 
 get_filename_component(_filename "/root/Kvalis/devel/share/real/msg/BurtotGoal.msg" NAME_WE)
@@ -61,7 +61,7 @@ add_custom_target(_real_generate_messages_check_deps_${_filename}
 _generate_msg_cpp(real
   "/root/Kvalis/devel/share/real/msg/BurtotAction.msg"
   "${MSG_I_FLAGS}"
-  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg"
+  "/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg"
   ${CATKIN_DEVEL_PREFIX}/${gencpp_INSTALL_DIR}/real
 )
 _generate_msg_cpp(real
@@ -79,7 +79,7 @@ _generate_msg_cpp(real
 _generate_msg_cpp(real
   "/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg"
   "${MSG_I_FLAGS}"
-  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg"
+  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg"
   ${CATKIN_DEVEL_PREFIX}/${gencpp_INSTALL_DIR}/real
 )
 _generate_msg_cpp(real
@@ -142,7 +142,7 @@ list(APPEND ${PROJECT_NAME}_EXPORTED_TARGETS real_generate_messages_cpp)
 _generate_msg_eus(real
   "/root/Kvalis/devel/share/real/msg/BurtotAction.msg"
   "${MSG_I_FLAGS}"
-  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg"
+  "/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg"
   ${CATKIN_DEVEL_PREFIX}/${geneus_INSTALL_DIR}/real
 )
 _generate_msg_eus(real
@@ -160,7 +160,7 @@ _generate_msg_eus(real
 _generate_msg_eus(real
   "/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg"
   "${MSG_I_FLAGS}"
-  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg"
+  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg"
   ${CATKIN_DEVEL_PREFIX}/${geneus_INSTALL_DIR}/real
 )
 _generate_msg_eus(real
@@ -223,7 +223,7 @@ list(APPEND ${PROJECT_NAME}_EXPORTED_TARGETS real_generate_messages_eus)
 _generate_msg_lisp(real
   "/root/Kvalis/devel/share/real/msg/BurtotAction.msg"
   "${MSG_I_FLAGS}"
-  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg"
+  "/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg"
   ${CATKIN_DEVEL_PREFIX}/${genlisp_INSTALL_DIR}/real
 )
 _generate_msg_lisp(real
@@ -241,7 +241,7 @@ _generate_msg_lisp(real
 _generate_msg_lisp(real
   "/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg"
   "${MSG_I_FLAGS}"
-  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg"
+  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg"
   ${CATKIN_DEVEL_PREFIX}/${genlisp_INSTALL_DIR}/real
 )
 _generate_msg_lisp(real
@@ -304,7 +304,7 @@ list(APPEND ${PROJECT_NAME}_EXPORTED_TARGETS real_generate_messages_lisp)
 _generate_msg_nodejs(real
   "/root/Kvalis/devel/share/real/msg/BurtotAction.msg"
   "${MSG_I_FLAGS}"
-  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg"
+  "/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg"
   ${CATKIN_DEVEL_PREFIX}/${gennodejs_INSTALL_DIR}/real
 )
 _generate_msg_nodejs(real
@@ -322,7 +322,7 @@ _generate_msg_nodejs(real
 _generate_msg_nodejs(real
   "/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg"
   "${MSG_I_FLAGS}"
-  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg"
+  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg"
   ${CATKIN_DEVEL_PREFIX}/${gennodejs_INSTALL_DIR}/real
 )
 _generate_msg_nodejs(real
@@ -385,7 +385,7 @@ list(APPEND ${PROJECT_NAME}_EXPORTED_TARGETS real_generate_messages_nodejs)
 _generate_msg_py(real
   "/root/Kvalis/devel/share/real/msg/BurtotAction.msg"
   "${MSG_I_FLAGS}"
-  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg"
+  "/root/Kvalis/devel/share/real/msg/BurtotActionResult.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/root/Kvalis/devel/share/real/msg/BurtotResult.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg;/root/Kvalis/devel/share/real/msg/BurtotActionGoal.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/root/Kvalis/devel/share/real/msg/BurtotGoal.msg;/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg"
   ${CATKIN_DEVEL_PREFIX}/${genpy_INSTALL_DIR}/real
 )
 _generate_msg_py(real
@@ -403,7 +403,7 @@ _generate_msg_py(real
 _generate_msg_py(real
   "/root/Kvalis/devel/share/real/msg/BurtotActionFeedback.msg"
   "${MSG_I_FLAGS}"
-  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg"
+  "/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalStatus.msg;/opt/ros/noetic/share/std_msgs/cmake/../msg/Header.msg;/root/Kvalis/devel/share/real/msg/BurtotFeedback.msg;/opt/ros/noetic/share/actionlib_msgs/cmake/../msg/GoalID.msg"
   ${CATKIN_DEVEL_PREFIX}/${genpy_INSTALL_DIR}/real
 )
 _generate_msg_py(real

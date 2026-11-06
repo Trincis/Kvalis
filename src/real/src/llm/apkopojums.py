@@ -3,7 +3,7 @@ Programma izveidota: 20.10.2026
 Programma veic pieprasījumu uz hpc esošā textgen palaistā EuroLLM22B
 Programma izveido modelim nosūtāmo uzvedni no uzvedne.txt teksta un padotā mainīgā (vārdnīca) vērtībām
 
-Pēdējās izmaiņas: 02.11.2026 - pievienoju attēlu apstrādi. Tagad kā rezultātu atgriež visu vārdnīcu nevis tikai apkopojumu
+Pēdējās izmaiņas: 06.11.2026 - iedevu vairāk tokenus
 Programmas autors: Katrīna Anna Graudiņa, kg21076
 """
 #TODO:
@@ -29,8 +29,8 @@ def sagatavo_izvadam(teksts):#vajadzīgs lai norādītu, ka mainās no skaitļie
             start = idx+1
             saturs += "(" + c
             idx+=1
-        elif not c.isnumeric() and start and not c==".":
-            saturs += ")"
+        elif not c.isnumeric() and start and not c in (".", ",", " "):
+            saturs += ")" + c
             start = 0
         else:
             saturs += c
@@ -73,7 +73,7 @@ def apkopo(info):
 
         payload = {
                 "prompt": uzvedne,
-                "max_tokens": 512,
+                "max_tokens": 612,
                 "temperature": 0.2,
                 "top_p": 0.95,
                 "top_k": 20
@@ -93,6 +93,7 @@ def apkopo(info):
 
         dati["apkopojums"] = sagatavo_izvadam(dati["apkopojums"])
         dati["fakti"] = sagatavo_izvadam(dati["fakti"])
+        dati.update({"avots": info["avots"]})
 
         return dati
 

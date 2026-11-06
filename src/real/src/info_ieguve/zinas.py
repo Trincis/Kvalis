@@ -141,7 +141,7 @@ def main(pub=None):
         info = {"nosaukums": izvraksts[0], "saturs": saturs, "atts": atts, "avots": "lsm"}
 
         #TODO attēlu nevar dabūt pēc tam, kad aizvērts logs
-        print(info["atts"])
+        #print(info["atts"])
         #r = requests.get(info["att"], allow_redirects=True)
         #print(r.ok)
         return info
