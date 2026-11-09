@@ -59,7 +59,7 @@ def apkopo(info):
             r = ielade_modeli()
             print(modelis_jau_ir())
 
-        url = os.getenv("LLM_URL")
+        url = "http://127.0.0.1:5000/v1/completions"
 
         headers = {
                 "Content-Type": "application/json"
