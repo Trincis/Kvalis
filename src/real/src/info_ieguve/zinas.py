@@ -3,7 +3,7 @@ Programma izveidota: 09.10.2026
 
 Šī programma izgūst informāciju no portāla lsm.lv. 
 
-Pēdējās izmaiņas: 21.10.2026 - nomainīju rakstu nosaukumu meklēšanas kritērijiem vienu no daļām no klases vērtības uz article. Tagad arī reģionu sadaļu var aplūkot
+Pēdējās izmaiņas: 11.11.2026 - attēls tiek izgūts no saites, nolasīts pa baitiem un iekodēts base64
 
 TODO:
     kkas reģionu sadaļā joprojām neiet. Izvēloties 1.rakstu, saite atgriežas tukša
@@ -75,10 +75,10 @@ def raksts(lapa, saite):
     #TODO dabū saiti uz attēlu, bet attēlu nevar iegūt pēc tam, kad aizvērts logs
     tmp = zupa.find('article').find('img')
     atts = tmp.get('src')
-    #att64 = attels(lapa, atts)
+    att64 = attels(lapa, atts)
     
     #print(raksts)
-    return raksts, atts, #att64
+    return raksts, att64
 
 
 def izvelne(vardnica, pub): #Gan jau var papildnāt ar stāvokļiem (modes), lai atšķiras darbība kā vajag
@@ -136,9 +136,9 @@ def main(pub=None):
         izvraksts = izvelne(raksti, pub)
         
         #iegūst raksta saturu (tekstu)
-        saturs, atts = raksts(lapa, izvraksts[1])
+        saturs, att64 = raksts(lapa, izvraksts[1])
 
-        info = {"nosaukums": izvraksts[0], "saturs": saturs, "atts": atts, "avots": "lsm"}
+        info = {"nosaukums": izvraksts[0], "saturs": saturs, "att64": att64, "avots": "lsm"}
 
         #TODO attēlu nevar dabūt pēc tam, kad aizvērts logs
         #print(info["atts"])

@@ -2,7 +2,7 @@
 Programma izveidota: 19.10.2026
 Projekta galvenā programma.
 
-Pēdējās izmaiņas: 09.11.2026 - mēģināju pievienot burtošanas beigšanas apstiprinājumu no /burtojam/result tēmas, bet nepabeidzu
+Pēdējās izmaiņas: 11.11.2026 - esam atpakaļ pie attēlu sūtīšanas base64 iekodētos baitos
 
 Programmas autors: Katrīna Anna Graudiņa, kg21076
 """
@@ -19,72 +19,79 @@ from getkey import getkey, keys
 #t = Tveriens()
 
 def mainmain():
-    rospy.init_node("burtot", anonymous=True)
-    #izveido publiskotāju, kas nosūta tekstu uz ros tēmu
-    pub = rospy.Publisher('/burtot/teksts', String, queue_size=10)
-    def vai_beidza(result): #TODO uztaisīt call back f-ciju kas apstrādā tēmas atgrieztos datus
+    cont = 1
+    while cont:
+        rospy.init_node("burtot", anonymous=True)
+        #izveido publiskotāju, kas nosūta tekstu uz ros tēmu
+        pub = rospy.Publisher('/burtot/teksts', String, queue_size=10)
+        #def vai_beidza(result): #TODO uztaisīt call back f-ciju kas apstrādā tēmas atgrieztos datus
 
-    sub = rospy.Subscriber('/burtojam/result', bool, )
-    #lietotāja izvēle ko grib
-    ko = 0
-    ko = input("1 - laika prognoze, 2 - ziņas, 3 - epasts")
-    #info dabūšana
-    if ko == '1': #laika prognoze
-        info = laikaprog.main(pub)
-    elif ko == '2': #ziņas
-        info = zinas.main(pub)
-    elif ko == '3':#epasts
-        info = epasts.main(pub)
+        #sub = rospy.Subscriber('/burtojam/result', bool)
+        #lietotāja izvēle ko grib
+        ko = 0
+        ko = input("1 - laika prognoze, 2 - ziņas, 3 - epasts")
+        #info dabūšana
+        if ko == '1': #laika prognoze
+            info = laikaprog.main(pub)
+        elif ko == '2': #ziņas
+            info = zinas.main(pub)
+        elif ko == '3':#epasts
+            info = epasts.main(pub)
 
-    rezultats = {}
-    #normalizācija
-    if info["atts"] != None:
-        bilde = bildem.aprakstam(info["nosaukums"], info["atts"])
+        rezultats = {}
+        #normalizācija
+        if info["att64"] != None:
+            attels = bildem.aprakstam(info["att64"])
 
-    #apkopojums
-    apkopots = apkopojums.apkopo(info)
+        #apkopojums
+        apkopots = apkopojums.apkopo(info)
 
-    rezultats = apkopots
-    #rezultats.update({"attēls": bilde})
+        rezultats = apkopots
+        rezultats.update({"attēls": attels})
 
-    print(str(rezultats))
-    #info izvade uz plaukstas
-    print(str(rezultats))
-    if rezultats["avots"] != "lp":
-        pub.publish(rezultats["apkopojums"])
-        #kkā jādabū, ka pagaida burtošanas beigas
-        pub.publish("Vēlaties vairāk informācijas? (1) - jā, (0) - nē")
-        print("Vēlaties vairāk informācijas? 1 - jā, 0 - nē")
-        atsl = getkey()
-        if atsl == keys.N1:
-            #izvada faktus uz plaukstas
-            pub.publish(str(rezultats["fakti"]))
-        #else: continue
+        print(str(rezultats))
+        #info izvade uz plaukstas
+        print(str(rezultats))
+        if rezultats["avots"] != "lp":
+            pub.publish(rezultats["apkopojums"])
+            #kkā jādabū, ka pagaida burtošanas beigas
+            pub.publish("Vēlaties vairāk informācijas? (1) - jā, (0) - nē")
+            print("Vēlaties vairāk informācijas? 1 - jā, 0 - nē")
+            atsl = getkey()
+            if atsl == keys.N1:
+                #izvada faktus uz plaukstas
+                pub.publish(str(rezultats["fakti"]))
+            #else: continue
 
 
-    elif rezultats["avots"] == "lp":
-        if not rezultats["nosaukums"] == "5dienas":
-            pub.publish(rezultats["saturs"])
-            print(rezultats["saturs"])
-        elif rezultats["nosaukums"] == "5dienas": #izvade ar izvēlni, lai nav vnk liels informācijas blāķis
-            dat = list(rezultats["saturs"].keys())
-            info = list(rezultats["saturs"].values())
-            index = 0
-            ok = True
+        elif rezultats["avots"] == "lp":
+            if not rezultats["nosaukums"] == "5dienas":
+                pub.publish(rezultats["saturs"])
+                print(rezultats["saturs"])
+            elif rezultats["nosaukums"] == "5dienas": #izvade ar izvēlni, lai nav vnk liels informācijas blāķis
+                dat = list(rezultats["saturs"].keys())
+                info = list(rezultats["saturs"].values())
+                index = 0
+                ok = True
 
-            while ok:
-                atsl = getkey()
-                print(str(dat[index]))
-                pub.publish(str(dat[index]))
+                while ok:
+                    atsl = getkey()
+                    print(str(dat[index]))
+                    pub.publish(str(dat[index]))
+    
+                    if atsl == keys.RIGHT:
+                        index = (index+1)%len(dat)
+                    elif atsl == keys.LEFT:
+                        index = (index-1)%len(dat)
+                    elif atsl == keys.ENTER:
+                        print(str(info[index]))
+                        pub.publish(str(info[index]))
+                    else: ok = False
 
-                if atsl == keys.RIGHT:
-                    index = (index+1)%len(dat)
-                elif atsl == keys.LEFT:
-                    index = (index-1)%len(dat)
-                elif atsl == keys.ENTER:
-                    print(str(info[index]))
-                    pub.publish(str(info[index]))
-                else: ok = False
+        key = getkey()
+        if key == keys.ESC or rospy.is_shutdown():
+            cont = 0
+        else : cont = 1
 
 
 mainmain()
