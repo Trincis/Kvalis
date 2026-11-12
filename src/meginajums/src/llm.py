@@ -18,12 +18,12 @@ with open("test3.jpg", "rb") as f:
 att_b64 = base64.b64encode(att).decode()
 
 #ielādē vajadzīgo modeli. Ja ir izkomentēts, tad jau ir ielādēts
-'''
-payload = {"model_name": "Qwen2.5-VL-7B-Instruct-Q4_0.gguf", "args":{"mmproj": "mmproj-F16.gguf"}}
+payload = {"model": "Qwen2.5-VL-7B-Instruct-Q4_0.gguf", "args":{"mmproj": "mmproj-F16.gguf"}}
 r = requests.post(
         url="http://127.0.0.1:5000/v1/internal/model/load",
         json=payload)
-'''
+
+
 markierim = "http://127.0.0.1:5005/props"
 url = "http://127.0.0.1:5005/completions"
 markieris = requests.get(markierim).json()["media_marker"]
@@ -56,7 +56,9 @@ payload = {
 
 resp = requests.post(url, json=payload)
 
+print(resp.status_code)
+
 #open("test.jpg", "wb").write(base64.b64decode(resp.json()["choices"][0]["text"]))
 atb = json.loads(resp.text)
-
-print(str(atb["content"]))
+print(str(atb))
+#print(str(atb["content"]))

@@ -11,7 +11,7 @@ Noteikumi:
 - "apkopojums": dotās informācijas saīsinājums
 - "fakti": dotā teksta faktu saraksts
 - faktu skaits ir līdz 5
-- Teksta iekšienē obligāti izmanto tikai vienpēdiņas (')
+- izņem visas pēdiņas (") no teksta
 - Saīsini pēc iespējas īsi
 - Saglabā satura domu
 <|im_end|>

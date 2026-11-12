@@ -53,6 +53,8 @@ def modelis_jau_ir(modelis=MODELIS):
     if mm.get('model_name')==modelis: return True
     else: return False
 
+#Vieta pēdiņu izņemšanai :)
+
 def apkopo(info):
     if info["avots"] not in ("lp"):
         if not modelis_jau_ir():
@@ -86,9 +88,11 @@ def apkopo(info):
                 )
 
         #print("Statuss:", response.status_code)
-        print("Atbilde:", response.json())
+        #print("Atbilde:", response.json())
 
         text = response.json()["choices"][0]["text"]
+        #teksts = response.text
+        #text = json.loads(teksts)["content"]
         dati = json.loads(text)
 
         dati["apkopojums"] = sagatavo_izvadam(dati["apkopojums"])

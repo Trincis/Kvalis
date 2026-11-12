@@ -5,8 +5,6 @@ Programma izveidota: 09.10.2026
 
 Pēdējās izmaiņas: 11.11.2026 - attēls tiek izgūts no saites, nolasīts pa baitiem un iekodēts base64
 
-TODO:
-    kkas reģionu sadaļā joprojām neiet. Izvēloties 1.rakstu, saite atgriežas tukša
 Autors: Katrīna Anna Graudiņa, kg21076
 '''
 from bs4 import BeautifulSoup
@@ -43,7 +41,7 @@ def izgut_vardnicu(lapa, mode, saite=''):
         return -1
 
     saraksts = zupa.select(atrast)
-    ieguts = {}
+    ieguts = {} #es pat nezinu ko es te mainīju, bet paliku šeit?
 
     for s in saraksts:
         tags = s.find(konkr)
@@ -72,10 +70,11 @@ def raksts(lapa, saite):
     for r in zupa.find('body').find(class_='article__body').find_all(ir_p_nav_div_class):
         raksts += r.text.strip() + ' '
 
-    #TODO dabū saiti uz attēlu, bet attēlu nevar iegūt pēc tam, kad aizvērts logs
-    tmp = zupa.find('article').find('img')
-    atts = tmp.get('src')
-    att64 = attels(lapa, atts)
+    tmp = zupa.find('article').find('img')#TODO pārbaude vai ir attēla saite, ja neatrod, tad atgriež None
+    if tmp != None:
+        atts = tmp.get('src')
+        att64 = attels(lapa, atts)
+    else: att64 = None
     
     #print(raksts)
     return raksts, att64

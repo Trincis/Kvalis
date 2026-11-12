@@ -21,22 +21,25 @@ from getkey import getkey, keys
 def mainmain():
     cont = 1
     while cont:
+        #varētu uztaisīt, ka rospy mezglu sāknē tikai, ja ir rosmasters
         rospy.init_node("burtot", anonymous=True)
         #izveido publiskotāju, kas nosūta tekstu uz ros tēmu
         pub = rospy.Publisher('/burtot/teksts', String, queue_size=10)
         #def vai_beidza(result): #TODO uztaisīt call back f-ciju kas apstrādā tēmas atgrieztos datus
 
-        #sub = rospy.Subscriber('/burtojam/result', bool)
+        #sub = rospy.Subscriber('/burtojam/result', bool) #TODO nevis šei pārbauda vai robots izburtojis, bet pašā actionserver/actionclient to skatīties
         #lietotāja izvēle ko grib
         ko = 0
+        info = None
         ko = input("1 - laika prognoze, 2 - ziņas, 3 - epasts")
         #info dabūšana
+        #TODO: nomainīt uz getkey variantu
         if ko == '1': #laika prognoze
             info = laikaprog.main(pub)
         elif ko == '2': #ziņas
-            info = zinas.main(pub)
+            info = zinas.main(pub) #TODO uztaisīt, ka var nākamo ziņu lasīt neizejot
         elif ko == '3':#epasts
-            info = epasts.main(pub)
+            info = epasts.main(pub)#TODO uztaisīt, ka var nākamo epastu lasīt neizejot
 
         rezultats = {}
         #normalizācija
@@ -89,6 +92,9 @@ def mainmain():
                     else: ok = False
 
         key = getkey()
+        print("spiediet ESC, lai aizvērtu programmu. Citādi turpiniet ar nākamo izvēli")
+        #viņš baigi ieloopo... nav forši
+        #TODO salabot šo cilpošanu, lai nav nekā dīvaina
         if key == keys.ESC or rospy.is_shutdown():
             cont = 0
         else : cont = 1
