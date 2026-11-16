@@ -141,6 +141,8 @@ def piecas_dienas(dienas):
 
         #atgriezt datus?
         return saturs #jāpārveido, tā, ka normāli izvada. mož pat arī ar izvēlni un satura izdrukāšanu? idk
+    else:
+        return -1 #kļūda - nav savienojuma
 
 def dabut_dienas():
     dienas = []
