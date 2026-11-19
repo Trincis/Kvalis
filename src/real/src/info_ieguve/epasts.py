@@ -2,8 +2,9 @@
 Programma izveidota 26.10.2026
 
 Programma izgūst Gmail epasta vēstules ar Gmail API
+Sobrīt šo programmu izmantot var tikai ar 2 epastiem, kas ir norādīti Google Workspace kā testēšanas epasti ?
 
-Pēdējās izmaiņas: 05.11.2026 - publiskošana uz tēmu pievienota
+Pēdējās izmaiņas: 17.11.2026 - komentāri
 TODO:
     sataisīt, lai kods vispār kko atgriež.
 
@@ -24,8 +25,14 @@ from email.message import EmailMessage
 from std_msgs.msg import String
 import rospy
 
-SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]#var lasīt
+SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]#var tikai lasīt
 
+"""
+f-cija pieslegsanas
+nodrošina piesllēgšanos gmail sistēmai
+ja iepriekš jau ir veikta autorizācija un ir sistēmas piešķirtais žetons(token.json), tad papildus autorizācija nav jāveic.
+ja šī ir pirmreizēja autorizācija, tad tiek atvērts logs vai izvadīta saite, kura ved uz Gmail pieslēgšanās lapu, kur jāievada savi Gmail pieslēgšanās dati
+"""
 def pieslegsanas():
     global creds
     creds = None
@@ -42,6 +49,10 @@ def pieslegsanas():
         with open("token.json", "w") as token:
             token.write(creds.to_json())
 
+"""
+f-cija vestulu_saraksts()
+ kā rezultātu atgriež saraksta tipa mainīgo, kas sastāv no vārdnīcas tipa mainīgajiem, kas satur vēstules id, tēmu un sūtītāju
+"""
 def vestulu_saraksts(service, mekle='', birka='INBOX'):
     res = service.users().messages().list(userId="me", q=mekle, labelIds=birka).execute()
     vestules = res.get("messages", [])
@@ -67,6 +78,11 @@ def vestulu_saraksts(service, mekle='', birka='INBOX'):
 
     return dati
 
+"""
+f-cija izvelne()
+ kā rezultātu atgriež vārdnīcas tipa mainīgo info, kas satur vēstules tēmu, saturu un avota marķējumu 'ep'
+ nodrošina navigācijas un izvēles iespējas vārdnīcas tipa mainīgā atlēgās ?
+"""
 def izvelne(service, vestules, pub):
     index = 0
 
@@ -82,11 +98,15 @@ def izvelne(service, vestules, pub):
             index = (index+1)%len(vestules)
         elif key == keys.ENTER:
             saturs = dabut_saturu(service, vestules[index]["id"])
-            return {"nosaukums": vestules[index]['tēma'], "saturs": saturs, "atts": None, "avots": "ep"}
+            return {"nosaukums": vestules[index]['tēma'], "saturs": saturs, "att64": None, "avots": "ep"}
         else:
             print("izgāja")#kkā mož loggot šo, bet ne izvadīt uz ekrāna?
             return 0
 
+"""
+f-cija dabut_saturu()
+ kā rezultātu atgriež vēstules, kas atbilst padotās vid identifikācijai, saturu
+"""
 def dabut_saturu(service, vid):
     msg = service.users().messages().get(
             userId="me", id=vid, format="full"
@@ -106,6 +126,12 @@ def dabut_saturu(service, vid):
     saturs = dabut_tekstu(payload)
     return saturs or "(saturs nav iegūts)"
 
+#def sagatavo_tekstu():
+
+"""
+f-cija main()
+ kā rezultātu atgriež vārdnīcas tipa mainīgo info, kas satur vēstules tēmu, saturu un avota marķējumu 'ep'
+"""
 def main(pub=None):
     pieslegsanas()
 

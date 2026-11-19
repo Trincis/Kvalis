@@ -4,6 +4,8 @@
 
 Programma nodrošina teksta atveidošanu uz robotizētas plaukstas nosūtot atbilstošas komandas robotizētajai plaukstai.
 
+Pēdējās izmaiņas: 19.11.2026 - komentāri, loginfo par simbola nepazīšanu
+
 Autors: Katrīna Anna Graudiņa, kg21076
 """
 #Zīmju valodas žestu veikšana
@@ -32,8 +34,8 @@ class Tveriens:
 
     """
     metode run(self)
-     galvenā f-cija?
-     ielasa lietotāja ievadītos simbolus un izpilda tos uz rokas daktilā valodā
+     galvenā f-cija
+     ielasa lietotāja ievadītos simbolus un izpilda tos uz rokas daktilajās zīmēs
     """
     def burtot(self, l):
         self._open_yaml()
@@ -61,19 +63,24 @@ class Tveriens:
                 rospy.sleep(0.5)
             elif c == '(': self.burts_cipars(1)
             elif c == ')': self.burts_cipars(2)
-            else: rospy.sleep(0.5)
+            else:
+                rospy.loginfo("nepazīstams simbols")
+                rospy.sleep(0.2)
         #ko = input("1 - atkārtot, 0 - beigt: ")
         #ok = int(ko)
             
     """
     metode pozas_izpilde(self, grasp)
-     nosūta komandu rokai sasniegt dotos locītavu mērķus
+     nosūta komandu robotizētajai plaukstai sasniegt padotos locītavu leņķus
     """
     def pozas_izpilde(self, grasp):
         tver = dict(zip(self.grasp_yaml['locitavas'], self.grasp_yaml['tverieni'][grasp]))
         self.hand_commander.move_to_joint_value_target_unsafe(tver, True, 1.0)
         
-
+    """
+    metode kust_izpilde(self, kust)
+     nosūta robotizētajai plaukstai sasniedzamos trajektorijas punktus (pozas). 
+    """
     def kust_izpilde(self, kust):
         trajektorija = JointTrajectory()
 

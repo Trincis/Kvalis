@@ -1,7 +1,8 @@
 """
 Programma izveidota 02.11.2026
 
-Pēdējās izmaiņas: 11.11.2026 - Dabūju, ka qwen ir redzīgs. Pielaboju kodu, lai apstrādā attēlu baidus, kas iekodēti base64. Pievienoju arī tulkošanu.
+Pēdējās izmaiņas: 17.11.2026 - komentāri
+
 Autors: Katrīna Anna Graudiņa, kg21076
 """
 import os
@@ -14,12 +15,20 @@ from llm import tulko
 MODELIS="Qwen2.5-VL-7B-Instruct-Q4_0.gguf"
 MMPROJ="mmproj-F16.gguf" #ielikt mmproj nosaukumu
 
+"""
+f-cija modelis_jau_ir()
+ kā rezultātu atgriež True, ja Qwen-2.5-VL modelis jau ir ielādēts uz Textgen servera. Pretējā gadījumā False
+"""
 def modelis_jau_ir(mod):
     r=requests.post(url="http://127.0.0.1:5000/v1/internal/model/info")
     mm = r.json()
     if mm.get('model_name')==mod: return True
     else: return False
 
+"""
+f-cija ielade_modeli()
+ veic Qwen-2.5-VL modeļa ielādi uz Textgen servera
+"""
 def ielade_modeli(mod):
     payload = {"model_name": mod, "args":{"mmproj": MMPROJ}}
     r = requests.post(
@@ -29,7 +38,11 @@ def ielade_modeli(mod):
         return 0
     else:
         return -1 #derētu arī pielikt dažādo kļūdu kodu uzrādīšanos...
-
+"""
+f-cija aprakstam()
+ kā rezultātu atgriež padotā attēla aprakstu.
+ F-cija nosūta pieprasījumu Qwen VL modelim un saņemto atbildi iztulkotu atgriež kā rezultātu.
+"""
 def aprakstam(att_64):
     if not modelis_jau_ir(MODELIS):
         ielade_modeli(MODELIS)
@@ -82,6 +95,10 @@ def aprakstam(att_64):
     print(atbilde)
     return atbilde
 
+"""
+f-cija main()
+ testa f-cija sākotnēji, kad mācījos kā šo darīt
+"""
 def main():
     with open("/root/Kvalis/src/meginajums/src/test2.jpg", "rb") as f:
         att = f.read()

@@ -4,7 +4,7 @@ laikaprog.py
 Programma ar OpenWeather API pieprasījumiem iegūst laika prognozes datus. 
 Kā rezultātu izvada laika prognozes datus.
 
-Pēdējie jauninājumi: 05.11.2026 - pievienoju publiskotāju, lai publiskotu tekstu ros tēmā; Pārstrukturizēju visu, kur notika dienas aprēķini.
+Pēdējie jauninājumi: 17.11.2026 - komentāri
 
 Autors: Katrīna Anna Graudiņa, kg21076
 """
@@ -33,6 +33,8 @@ jaunais nr - laikapstākļi
 """
 
 """
+f-cija veja_virziens()
+ kā rezultātu atgriež vēja virziena apzīmējumu atbilstoši padotajam vēja virziena leņķim.
 Vēja virziena pārveide no leņķa grādiem uz burtu apzīmējumiem
 """
 def veja_virziens(dati):
@@ -40,6 +42,10 @@ def veja_virziens(dati):
         if int(dati/45) == key: #dalījuma veselais skaitlis tiek izmantots vēja virziena noteikšanai
             return value
 
+"""
+f-cija laiks_tagad()
+ kā rezultātu atgriež izvadei uz robotizētās plaukstas sagatavotu tekstu par šodienas datumu un šībrīža laikapstākļiem.
+"""
 def laiks_tagad():
     laikaprog_dati = requests.get(
         f"https://api.openweathermap.org/data/2.5/weather?q={pilseta}&appid={API_KEY}&units=metric&lang=la") #prasījuma izsaukums
@@ -73,6 +79,7 @@ def laiks_tagad():
 f-cija dati_teksta()
  ievieto laikaprognozes API atgrieztos datus izvadāmā teksta veidnē
  kā rezultātu atgriež simbolu virkni ar laika prognozes daiem - datumu, laikapstākļiem, min, max temperatūru, vēja ātrumu un virzienu
+sakarā ar API īpatnībām, šī f-cija strādā tikai vairāku dienu laika prognozes pieprasījumiem
 """
 def dati_teksta(diena, prog_dati):
     kods = 0
@@ -144,12 +151,21 @@ def piecas_dienas(dienas):
     else:
         return -1 #kļūda - nav savienojuma
 
+"""
+f-cija dabut_dienas()
+ kā rezultātu atgriež saraksta tipa mainīgo dienas, kas satur datetime.date objektus
+"""
 def dabut_dienas():
     dienas = []
     for i in range(5):
         dienas.append((tagad+timedelta(days = i)).date())
     return dienas
 
+"""
+f-cija izvelne()
+ kā rezultātu atgriež lietotāja izvēlēto vērtību
+ nodrošina navigācijas un izvēles iespējas vārdnīcas tipa mainīgā atlēgās ?
+"""
 def izvelne(sar, pub):
     index = 0
 
@@ -168,8 +184,8 @@ def izvelne(sar, pub):
         else: return
 
 def main(pub=None):
-    dienas = dabut_dienas()
-    info = {"nosaukums": "", "saturs": "", "fakti": None, "atts": None, "avots": "lp"}
+    dienas = dabut_dienas() #TODO: Kāpēc šis ir like sākumā? šo var arī darīt tik pēc vajadzības, ne?
+    info = {"nosaukums": "", "saturs": "", "fakti": None, "att64": None, "avots": "lp"}
     izv, ko = izvelne(["šobrīd", "viena diena", "piecas dienas"], pub)#pārveidot saskarni uz to getkeys? lai var ar like 4 pogām visu izvēlēties?
     if ko == 1:
         info["nosaukums"] = "šobrīd"

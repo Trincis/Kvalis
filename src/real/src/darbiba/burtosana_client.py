@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 Programma izveidota: 02.11.2026 ? -jāpārbauda github
 

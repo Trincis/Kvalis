@@ -45,12 +45,12 @@ def mainmain():
         #normalizācija
         if info["att64"] != None:
             attels = bildem.aprakstam(info["att64"])
+            rezultats.update({"attēls": attels})
 
         #apkopojums
         apkopots = apkopojums.apkopo(info)
 
         rezultats = apkopots
-        rezultats.update({"attēls": attels})
 
         print(str(rezultats))
         #info izvade uz plaukstas

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """
 Programma izveidota: 22.10.2026
 
@@ -7,6 +8,7 @@ Programma izveido darbību servera klasi, kas, saņemot tekstu, veic teksta burt
 Pēdējās izmaiņas: 27.10.2026 -  
 Autors: Katrīna Anna Graudiņa, kg21076
 """
+
 import rospy
 import actionlib
 from kustibas.daktilemmas import Tveriens

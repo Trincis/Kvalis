@@ -2,8 +2,6 @@
 <launch>
 
     xml <!--sāknējamie mezgli -->
-    <node pkg="real" type="action_server" name="action_server" output="screen"/>
-    <node pkg="real" type="action_client" name="action_client" output="screen"/>
 
     <include file="$(find sr_robot_launch)/launch/load_robot_description.launch">
         <arg name="side" value="right"/>
