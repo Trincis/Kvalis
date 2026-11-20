@@ -4,7 +4,7 @@ Programma izveidota: 02.11.2026 ? -jāpārbauda github
 
 Programma nodrošina ros darbību klienta (Ros action client) darbību.
 
-Jaunākās izmaiņas: 09.11.2026 - komentāri
+Jaunākās izmaiņas: 20.11.2026 - gaida līdz sasniegts iepriekšējais mērķis
 
 Autors: Katrīna Anna Graudiņa, kg21076
 """
@@ -24,6 +24,7 @@ def main(teksts):
     def sanem(msg):
         rospy.loginfo("Saņemts: "+msg.data)#saņemtais teksts
         klients.send_goal(BurtotGoal(teksts=msg.data), done_cb=pabeigts)#padod saņemto tekstu kā mērķi. Padota tiek arī f-cija pabeigts(), lai ar tās palīdzību izvadītu izpildes beigu informāciju
+        #klients.wait_for_result()
     
     rospy.Subscriber('/burtot/teksts', String, sanem)#sāk sekot Ros tēmai '/burtot/teksts', kas komunicē ar simbolu virknes tipa mainīgo. Saņemtos datus apstrādā ar f-ciju sanem()
     rospy.spin()

@@ -4,7 +4,7 @@ Programma izveidota 26.10.2026
 Programma izgūst Gmail epasta vēstules ar Gmail API
 Sobrīt šo programmu izmantot var tikai ar 2 epastiem, kas ir norādīti Google Workspace kā testēšanas epasti ?
 
-Pēdējās izmaiņas: 17.11.2026 - komentāri
+Pēdējās izmaiņas: 20.11.2026 - mēģinājums sataisīt pielikumu iegūšanu. ne pārāk veiksmīgs
 TODO:
     sataisīt, lai kods vispār kko atgriež.
 
@@ -98,10 +98,50 @@ def izvelne(service, vestules, pub):
             index = (index+1)%len(vestules)
         elif key == keys.ENTER:
             saturs = dabut_saturu(service, vestules[index]["id"])
-            return {"nosaukums": vestules[index]['tēma'], "saturs": saturs, "att64": None, "avots": "ep"}
+            att64 = iegust_pielikumus(service, vestules[index]["id"])
+            return {"nosaukums": vestules[index]['tēma'], "saturs": saturs, "att64": att64, "avots": "ep"}
         else:
             print("izgāja")#kkā mož loggot šo, bet ne izvadīt uz ekrāna?
             return 0
+
+"""
+f-cija dalas(payload)
+ kā rezultātu atgriež vēstules daļas, katru atsevišķi
+"""
+def dalas(payload):
+    yield payload
+    for dala in payload.get("parts", []):
+        yield from dalas(dala)
+
+"""
+f-cija iegust_pielikumus(vid, user_id)
+ kā rezultātu atgriež vēstules, kas padota ar mainīgo vid, pielikumu sarakstu.
+ Pielikumi tiek saglabāti saraksta mainīgajā
+"""
+def iegust_pielikumus(service, vid, user_id="me"):
+    vestule = service.users().messages().get(
+            userId=user_id, id=vid, format="full"
+            ).execute()
+
+    att64 = []
+
+    for dala in dalas(vestule["payload"]):
+        kermenis = dala["body"]
+        if "attachmentId" in kermenis:
+            attels = service.users().messagess().attachements().get(
+                    userid=user_id, messageid=vid, id=kermenisp["attachment"]
+                    ).execute()
+            dati = attels["data"]
+        else:
+            dati = kermenis.get("data") #mazs fails far būt epasta ķermenī
+            if not dati:
+                continue
+
+        baiti = base64.urlsafe_b64decode(dati)
+        attels64 = base64.b64encode(baiti).decode("ascii")
+        att64.append(attels64)
+
+    return att64
 
 """
 f-cija dabut_saturu()
@@ -115,15 +155,16 @@ def dabut_saturu(service, vid):
     payload = msg["payload"]
 
     def dabut_tekstu(dala): #atrod satura daļas un atkodē tās no base64
-        if dala.get("mimeType") == "text/plain" and "data" in dala.get("body", {}):
+        if dala.get("mimeType") == "text/plain" or dala.get("mimeType") == "text/html" and "data" in dala.get("body", {}):
             return base64.urlsafe_b64decode(dala["body"]["data"]).decode("utf-8", errors="replace")
         for apaksa in dala.get("parts", []):
             teksts = dabut_tekstu(apaksa)
             if teksts:
                 return teksts
-            else: return None
 
+        return None
     saturs = dabut_tekstu(payload)
+
     return saturs or "(saturs nav iegūts)"
 
 #def sagatavo_tekstu():
@@ -145,6 +186,7 @@ def main(pub=None):
             pub.publish("Tukšs")
         else:
             saturs = izvelne(service, vestules, pub)
+            print(saturs)
             return saturs
     except HttpError as error:
         #TODO apstrādāt Gmail API kļūdas
