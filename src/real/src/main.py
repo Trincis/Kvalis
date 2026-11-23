@@ -62,6 +62,7 @@ def mainmain():
             print("Vēlaties vairāk informācijas? 1 - jā, 0 - nē")
             atsl = getkey()
             if atsl == keys.N1:
+                #izvēlne tam ko grib redzēt no papildus info
                 #izvada faktus uz plaukstas
                 pub.publish(str(rezultats["fakti"]))
             #else: continue
