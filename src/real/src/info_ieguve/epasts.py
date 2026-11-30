@@ -129,7 +129,7 @@ def iegust_pielikumus(service, vid, user_id="me"):
         kermenis = dala["body"]
         if "attachmentId" in kermenis:
             attels = service.users().messagess().attachements().get(
-                    userid=user_id, messageid=vid, id=kermenisp["attachment"]
+                    userid=user_id, messageid=vid, id=kermenis["attachment"]
                     ).execute()
             dati = attels["data"]
         else:
