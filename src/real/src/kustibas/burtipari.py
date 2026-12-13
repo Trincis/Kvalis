@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
+"""
+Programma izveidota: kkad oktobrī lkm
 
+Programma nodrošina uz robota plaukstas izvadi vai 
+"""
 import rospy
 import numpy as np
 from sr_robot_commander.sr_hand_commander import SrHandCommander

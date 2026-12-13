@@ -21,7 +21,7 @@ pilseta = "Riga"
 
 virzieni = { 0 :"Z", 1 : "ZA", 2 : "A", 3 : "DA", 4 : "D", 5 : "DR", 6 : "R", 7 : "ZR"} #vēja virzieni. 0 grādi ir ziemeļvējš, 90 grādi - austrumu vējš, 180 grādi -  dienvidu vējš un 270 grādi - rietumu vējš
 
-norm_apstakli = { 2: 6, 3: 3, 5: 4, 6: 5, 7: 2, 8: 1} #lai izvēlētos nelabvēlīgākos laikapstākļus
+norm_apstakli = { 2: 6, 3: 3, 5: 4, 6: 5, 7: 2, 8: 1} #lai izvēlētos, manuprāt, nelabvēlīgākos laikapstākļus
 """
 jaunais nr - laikapstākļi
 1 - skaidrs/mākoņains
