@@ -3,22 +3,30 @@ Programma izveidota: 09.10.2026
 
 Šī programma izgūst informāciju no portāla lsm.lv. 
 
-Pēdējās izmaiņas: 17.11.2026 - f-ciju komentāri
+Pēdējās izmaiņas: 13.12.2026 - Kļūdu apstrāde
 
 Autors: Katrīna Anna Graudiņa, kg21076
 '''
 from bs4 import BeautifulSoup
 import requests
-from playwright.sync_api import sync_playwright #lsm.lv neļauj vnk noskrāpēt visu informaciju, tāpēc lapu atver pārlūkā un tādā veidā piekļūst datiem.
 import base64
-from std_msgs.msg import String
 import rospy
+import logging
+import pazinojumi.zinojumi as zino #dažādi paziņojumi
+
+from playwright.sync_api import sync_playwright, Error as pwError, TimeoutError as pwTimeout #lsm.lv neļauj vnk noskrāpēt visu informaciju, tāpēc lapu atver pārlūkā un tādā veidā piekļūst datiem.
 
 #testēšanai
 from getkey import getkey, keys
 
 
 SAITE_BAZE = 'https://www.lsm.lv'
+LAIKA_LIM_L = 30000 #ms lapas atvēršanas laika limits
+LAIKA_LIM_A = 20000 #ms attēla iegūšanas laika limits
+ATT_IZM = 10*1024*1024 #baiti max attēla izmērs
+PAZINO_KLUDA = "Neizdevās ielādēt ziņas" #ziņojums lietotājam, ka ziņu iegūšana neizdodas
+
+log = logging.getLogger("burtot.zinas")
 
 """
 f-cija html_izguve()
@@ -27,8 +35,16 @@ f-cija html_izguve()
 """
 def html_izguve(lapa, url=''):
     saite = SAITE_BAZE+url
-    lapa.goto(saite, wait_until='domcontentloaded')
-    html = lapa.content()    
+    try:
+        rez = lapa.goto(saite, wait_until='domcontentloaded', timeout=LAIKA_LIM_L)
+        html = lapa.content()
+    except pwTimeout as e:
+        raise zino.LapaKluda(f"Pārsniegts gaidīšanas laiks: {saite}") from e
+    except pwError as e:
+        raise zino.LapaKluda(f"Neizdevās atvērt {saite}: {e}") from e
+
+    if rez is not None and rez.status >= 400:
+        raise zino.LapaKluda(f"HTTP {rez.status}: {saite}")
 
     return BeautifulSoup(html, 'html.parser')
 
@@ -45,12 +61,10 @@ def izgut_vardnicu(lapa, mode, saite=''):
         atrast = 'main article a'
         konkr = 'span'
     else:
-        #kļūda
-        print("Neatpazīta izvēle")
-        return -1
+        raise ValueError(f"Neatpazīts režīms: {mode}")
 
     saraksts = zupa.select(atrast)
-    ieguts = {} #es pat nezinu ko es te mainīju, bet paliku šeit?
+    ieguts = {} 
 
     for s in saraksts:
         tags = s.find(konkr)
@@ -62,8 +76,11 @@ def izgut_vardnicu(lapa, mode, saite=''):
                 saite = s.get('href')
             if saite:
                 ieguts.update({nos:saite})
-            else: return -1 #kļūdas paziņojums, ja mainīgais mode ir neatpazīstama/kļūdaina vērtība
+            else: 
+                raise zino.SatursKluda(f"Ierakstam '{nos}' nav saites")
 
+    if not ieguts:
+        raise zino.SatursKluda(f"Nav atrasts neviens ieraksts (režīms '{mode}'); \nIespējams mainīta lapas struktūra")
     return ieguts
 
 """
@@ -82,15 +99,26 @@ def raksts(lapa, saite):
     raksts = ""
 
     tmp = zupa.find('body').find(class_='article-lead')
+    if tmp is None:
+        raise zino.SatursKluda("Nav atrasts raksta ievads")
     raksts += tmp.text.strip()
 
-    for r in zupa.find('body').find(class_='article__body').find_all(ir_p_nav_div_class):
+    saturs = zupa.find('body').find(class_='article__body')
+    if saturs is None:
+        raise zino.SatursKluda("nav atrasts raksta saturs (article__body)")
+    for r in saturs.find_all(ir_p_nav_div_class):
         raksts += r.text.strip() + ' '
 
-    tmp = zupa.find('article').find('img')#TODO pārbaude vai ir attēla saite, ja neatrod, tad atgriež None
+    raks = zupa.find('article')
+    if raks is not None:
+        tmp = raks.find('img')
+    else: tmp = None
+
     if tmp != None:
         atts = tmp.get('src')
-        att64 = attels(lapa, atts)
+        if atts:
+            att64 = attels(lapa, atts)
+        else: att64 = None
     else: att64 = None
     
     #print(raksts)
@@ -102,6 +130,8 @@ f-cija izvelne()
  nodrošina navigācijas un izvēles iespējas vārdnīcas tipa mainīgā atlēgās ?
 """
 def izvelne(vardnica, pub): #Gan jau var papildnāt ar stāvokļiem (modes), lai atšķiras darbība kā vajag
+    if not vardnica:
+        raise zino.SatursKluda("Izvēlne tukša")
     index = 0
 
     while True:
@@ -109,7 +139,8 @@ def izvelne(vardnica, pub): #Gan jau var papildnāt ar stāvokļiem (modes), lai
         nos, saite = items[index]
 
         print(nos)
-        pub.publish(nos)
+        if pub is not None:
+            pub.publish(nos)
 
         key = getkey()
 
@@ -127,11 +158,19 @@ f-cija attels()
  kā mainīgo atgriež no padotās attēla saites (atts) izgūtā attēla saturu iekodētu base64 ?
 """
 def attels(lapa, atts):
-    res = lapa.context.request.get(atts, headers={"Referer": lapa.url})
+    try:
+        res = lapa.context.request.get(atts, headers={"Referer": lapa.url}, timeout=LAIKA_LIM_A)
+    except pwTimeout as e:
+        raise ValueError(f"pārsniegts attēla gaidīšanas laiks: {atts}") from e
+    except pwError as e:
+        raise ValueError(f"attēla lejupielādes kļūda: {atts}: {e}") from e
+    
     if not res.ok: #ja pieprasījums neizpildās
         raise ValueError(f"lejupielādes kļūda: {res.status}")
-    #print("page closed? ", lapa.is_closed())#pārbaudei vai lapa bija aizvērusies pirms mēģināja iegūt attēlu
+    
     att_b = res.body()
+    if len(att_b) > ATT_IZM:
+        raise ValueError(f"attēls pārāk liels: {len(att_b)} baiti")
     att_64 = base64.b64encode(att_b).decode("ascii")
     #pārbaude
     ctype = res.headers.get("content-type", "")
@@ -150,26 +189,46 @@ def main(pub=None):
     #    rospy.init_node("burtot", anonymous=True)
     #    pub = rospy.Publisher('/burtot/teksts', String, queue_size=10)
 
-    with sync_playwright() as p:
-        parluks = p.firefox.launch(headless=False)
-        lapa = parluks.new_page()
+    try:
+        with sync_playwright() as p:
+            try:
+                parluks = p.firefox.launch(headless=False)
+            except pwError as e:
+                raise zino.LapaKluda(f"Neizdevās palaist pārlūku: {e}") from e
 
-        kategorijas = izgut_vardnicu(lapa, "kateg")
+            try:
+                lapa = parluks.new_page()
 
-        #izvēlne
-        izvkat = izvelne(kategorijas, pub)
+                kategorijas = izgut_vardnicu(lapa, "kateg")
+
+                #izvēlne
+                izvkat = izvelne(kategorijas, pub)
+                if izvkat is None:
+                    log.info("Lietotājs atcēla izvēli")
+                    return None
         
-        #iegūst kategorijas rakstu nosaukumus un saites uz tiem
-        raksti = izgut_vardnicu(lapa, "rnos", izvkat[1])
-        #izvēlne
-        izvraksts = izvelne(raksti, pub)
-        
-        #iegūst raksta saturu (tekstu)
-        saturs, att64 = raksts(lapa, izvraksts[1])
+                #iegūst kategorijas rakstu nosaukumus un saites uz tiem
+                raksti = izgut_vardnicu(lapa, "rnos", izvkat[1])
+                #izvēlne
+                izvraksts = izvelne(raksti, pub)
+                if izvraksts is None:
+                    log.info("Lietotājs atcēla izvēli")
+                    return None
 
-        info = {"nosaukums": izvraksts[0], "saturs": saturs, "att64": att64, "avots": "lsm"}
+                #iegūst raksta saturu (tekstu)
+                saturs, att64 = raksts(lapa, izvraksts[1])
 
-        return info
+                info = {"nosaukums": izvraksts[0], "saturs": saturs, "att64": att64, "avots": "lsm"}
+
+                return info
+            finally:
+                parluks.close()
+
+    except (zino.LapaKluda, zino.SatursKluda, ValueError) as e:
+        log.exception(f"Ziņu iegūšana neizdevās: {e}")
+        if pub is not None:
+            pub.publish(PAZINO_KLUDA)
+        return None
 
 if __name__=="__main__":
     main()
