@@ -22,6 +22,10 @@ API_KEY = os.getenv("LP_KEY")
 LAIKA_LIM = 10 #s laika prognozes pieprasījuma max gaidīšanas laiks
 PAZINO_KLUDA = "Neizdevās iegūt laika prognozi"
 
+API_KLUDA = {401: "Laika prognozes API atslēga nestrādā (HTTP: 401)",
+             404: "Laika prognozes dati nav atrasti (HTTP: 404)",
+             429: "Pārsniegts Laika prognozes API pieprasījumu limits (HTTP: 429)"}
+
 log = logging.getLogger("burtot.laikaprog")
 
 pilseta = "Riga"
@@ -54,10 +58,16 @@ f-cija laiks_tagad()
  kā rezultātu atgriež izvadei uz robotizētās plaukstas sagatavotu tekstu par šodienas datumu un šībrīža laikapstākļiem.
 """
 def laiks_tagad():
-    laikaprog_dati = requests.get(
-        f"https://api.openweathermap.org/data/2.5/weather?q={pilseta}&appid={API_KEY}&units=metric&lang=la") #prasījuma izsaukums
+    try:
+        laikaprog_dati = requests.get(f"https://api.openweathermap.org/data/2.5/weather?q={pilseta}&appid={API_KEY}&units=metric&lang=la", timeout=LAIKA_LIM) #prasījuma izsaukums
+    except requests.Timeout:
+        raise zino.LapaKluda("Pārsniegts laika prognozes pieprasījuma gaidīšanas laiks") from None
+    except requests.ConnectionError:
+        raise zino.LapaKluda("Nav savienojuma") from None
+    except requests.RequestException as e:
+        raise zino.LapaKluda(f"Laika prognozes pieprasījuma kļūda: {type(e).__name__}")
 
-    if laikaprog_dati.status_code == 200: #ir savienojums?
+    try: 
         apstakli = laikaprog_dati.json()['weather'][0]['description']
         temp = laikaprog_dati.json()['main']['temp']
         jutas = laikaprog_dati.json()['main']['feels_like']
@@ -69,7 +79,8 @@ def laiks_tagad():
             nokrisni = laikaprog_dati.json()['rain']['1h']
         elif 'snow' in laikaprog_dati.json():
             nokrisni = laikaprog_dati.json()['snow']['1h']
-        #nesamirst arī datumu pielikt
+    except (KeyError, IndexError, TypeError, ValueError) as e:
+        raise zino.SatursKluda(f"Nekorekta laika prognozes atbilde (trūkst vai nederīgs lauks {e!r})")
 
         datums = tagad.strftime("%d.%m.%Y")
 
@@ -80,8 +91,7 @@ def laiks_tagad():
         print(teksts)
         return teksts
     else:
-        print("Nav savienojuma")
-        return -1
+        raise zino.LapaKluda(API_KLUDA.get(laikaprog_dati.status_code, f"Laika prognozes API kļūda: HTTP {laikaprog_dati.status_code}"))
 """
 f-cija dati_teksta()
  ievieto laikaprognozes API atgrieztos datus izvadāmā teksta veidnē
@@ -96,33 +106,45 @@ def dati_teksta(diena, prog_dati):
     maxtemp = 0
     vejsa = 0
     vejsv = None
-    for dati in prog_dati.json()['list']:
-        dlaiks = datetime.fromtimestamp(dati['dt'])
-        if dlaiks.date() == diena:
-            tmp = dati['weather'][0]['id']//100
-            kods = norm_apstakli[tmp]
-            if apstkods < kods:
-                apstkods = kods
-                apstapraksts = dati['weather'][0]['description']
-            if dati['main']['temp_max'] > maxtemp: maxtemp = dati['main']['temp_max']
-            if dati['main']['temp_min'] < mintemp: mintemp = dati['main']['temp_min']
-            if dlaiks.hour == 15:
-                vejsa = dati['wind']['speed']
-                vejsv = veja_virziens(dati['wind']['deg'])
+    try:
+        for dati in prog_dati.json()['list']:
+            dlaiks = datetime.fromtimestamp(dati['dt'])
+            if dlaiks.date() == diena:
+                tmp = dati['weather'][0]['id']//100
+                kods = norm_apstakli[tmp]
+                if apstkods < kods:
+                    apstkods = kods
+                    apstapraksts = dati['weather'][0]['description']
+                if dati['main']['temp_max'] > maxtemp: maxtemp = dati['main']['temp_max']
+                if dati['main']['temp_min'] < mintemp: mintemp = dati['main']['temp_min']
+                if dlaiks.hour == 15:
+                    vejsa = dati['wind']['speed']
+                    vejsv = veja_virziens(dati['wind']['deg'])
+    except (KeyError, IndexError, TypeError, ValueError) as e:
+        raise zino.SatursKluda("Nekorekta laika prognozes atbilde (trūkst vai nederīgs lauks {e!r})")
+    if apstkods == 0:
+        raise zino,SatursKluda(f"Nav laika prognozes datu izvēlētajai dienai {diena}")
+
     datums = tagad.strftime("%d.%m.%Y")
     teksts = (f"Datums ({datums}) {apstapraksts} zemākā temperatūra ({mintemp}) augstākā temperatūra ({maxtemp}) Vēja ātrums ({vejsa}) m/s vēja virziens {vejsv}  ")
     
     return teksts
 
 """
-f-cija piecas_dienas()
+f-cija viena_diena()
  kā rezultātu atgriež simbolu virkni, kas satur izvadāmo tekstu par vienas izvēlētās dienas laika prognozi
 """
 def viena_diena(dienas): #0 - šodien, 1 - rīt, 4 - aiz-aiz-parīt
     #dienu izvēlne (iegūst dienu)
     diena, idx = izvelne(dienas)
-    prog_dati = requests.get(
-        f"https://api.openweathermap.org/data/2.5/forecast?q={pilseta}&appid={API_KEY}&units=metric&lang=la")
+    try:
+        prog_dati = requests.get(f"https://api.openweathermap.org/data/2.5/forecast?q={pilseta}&appid={API_KEY}&units=metric&lang=la")
+    except requests.Timeout:
+        raise zino.LapaKluda("Pārsniegts laika prognozes pieprasījuma gaidīšanas laiks") from None
+    except requests.ConnectionError:
+        raise zino.LapaKluda("Nav savienojuma") from None
+    except requests.RequestException as e:
+        raise zino.LapaKluda(f"Laika prognozes pieprasījuma kļūda: {type(e).__name__}")
     #diena = (tagad + timedelta(days = d)).date()
 
     saturs = dati_teksta(diena, prog_dati)
@@ -137,10 +159,16 @@ f-cija piecas_dienas()
 """
 def piecas_dienas(dienas):
     #print("Piecas dienas")
-    prog_dati = requests.get(
-        f"https://api.openweathermap.org/data/2.5/forecast?q={pilseta}&appid={API_KEY}&units=metric&lang=la")
-    if prog_dati.status_code == 200:
-        
+    try:
+        prog_dati = requests.get(f"https://api.openweathermap.org/data/2.5/forecast?q={pilseta}&appid={API_KEY}&units=metric&lang=la")
+    except requests.Timeout:
+        raise zino.LapaKluda("Pārsniegts laika prognozes pieprasījuma gaidīšanas laiks") from None
+    except requests.ConnectionError:
+        raise zino.LapaKluda("Nav savienojuma") from None
+    except requests.RequestException as e:
+        raise zino.LapaKluda(f"Laika prognozes pieprasījuma kļūda: {type(e).__name__}")
+
+    if prog_dati.status_code == 200:    
         saturs = {}
         #Dabūt katrai dienai datus (kopums[{diena},{diena1},{diena2},...])
         for diena in dienas:
@@ -156,7 +184,7 @@ def piecas_dienas(dienas):
         #atgriezt datus?
         return saturs #jāpārveido, tā, ka normāli izvada. mož pat arī ar izvēlni un satura izdrukāšanu? idk
     else:
-        return -1 #kļūda - nav savienojuma
+        raise zino.LapaKluda(API_KLUDAS.get(prog_dati.satus_code, f"Laika prognozes API kļūda: HTTP{prog_dati.status_code}"))
 
 """
 f-cija dabut_dienas()
@@ -174,11 +202,14 @@ f-cija izvelne()
  nodrošina navigācijas un izvēles iespējas vārdnīcas tipa mainīgā atlēgās ?
 """
 def izvelne(sar, pub):
+    if not sar:
+        raise zino.SatursKluda("tukša izvēlne")
     index = 0
 
     while True:
         print(sar[index])
-        pub.publish(sar[index])
+        if pub is not None:
+            pub.publish(sar[index])
 
         key = getkey()
 
@@ -191,22 +222,37 @@ def izvelne(sar, pub):
         else: return
 
 def main(pub=None):
-    dienas = dabut_dienas() #TODO: Kāpēc šis ir like sākumā? šo var arī darīt tik pēc vajadzības, ne?
-    info = {"nosaukums": "", "saturs": "", "fakti": None, "att64": None, "avots": "lp"}
-    izv, ko = izvelne(["šobrīd", "viena diena", "piecas dienas"], pub)#pārveidot saskarni uz to getkeys? lai var ar like 4 pogām visu izvēlēties?
-    if ko == 1:
-        info["nosaukums"] = "šobrīd"
-        info["saturs"] = laiks_tagad()
-    elif ko == 2:
-        info["nosaukums"] = "diena"
-        #diena = int(input("Ievadiet ciparu no 0 - 4 -> 0 - šodien, 4 -> aiz-aiz-parīt")) #tbh te arī var vnk bīdīšanas izvēlni uztaisīt. +ar datumiem ne "aizaizparīt"
-        info["saturs"] = viena_diena(dienas)
-    elif ko == 3:
-        info["nosaukums"] = "5dienas"
-        saturs = piecas_dienas(dienas)
-        info["saturs"] = saturs
-    return info
+    if not API_KEY: #pārbauda vai ir API atslēga pieejama
+        raise zino.SatursKluda("Nav zināma API atslēga")
+
+    try:
+        dienas = dabut_dienas() #TODO: Kāpēc šis ir like sākumā? šo var arī darīt tik pēc vajadzības, ne?
+        info = {"nosaukums": "", "saturs": "", "fakti": None, "att64": None, "avots": "lp"}
+        izv, ko = izvelne(["šobrīd", "viena diena", "piecas dienas"], pub)#pārveidot saskarni uz to getkeys? lai var ar like 4 pogām visu izvēlēties?
+        
+        if izv is None:
+            log.info("Lietotājs atcēla izvēli") #vai lietotājs nospieda neatbilstošu taustiņu?
+            return None
+
+        if ko == 1:
+            info["nosaukums"] = "šobrīd"
+            info["saturs"] = laiks_tagad()
+        elif ko == 2:
+            info["nosaukums"] = "diena"
+            #diena = int(input("Ievadiet ciparu no 0 - 4 -> 0 - šodien, 4 -> aiz-aiz-parīt")) #tbh te arī var vnk bīdīšanas izvēlni uztaisīt. +ar datumiem ne "aizaizparīt"
+            info["saturs"] = viena_diena(dienas)
+        elif ko == 3:
+            info["nosaukums"] = "5dienas"
+            saturs = piecas_dienas(dienas)
+            info["saturs"] = saturs
+        return info
+    except (zino.LapaKluda, zino.SatursKluda) as e:
+        log.exception("Neizdevās iegūt laika prognoze: {e}")
+        if pub is not None:
+            pub.publish(PAZIN_KLUDA)
+        return None
 
 if __name__=="__main__":
     info = main()
-    print(info["saturs"])
+    if info is not None:
+        print(info["saturs"])
