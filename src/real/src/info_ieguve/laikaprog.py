@@ -10,12 +10,19 @@ Autors: Katrīna Anna Graudiņa, kg21076
 """
 import requests
 import os
+import logging
+import pazinojumi. zinojumi as zino
 from datetime import date, datetime, timedelta
 from getkey import getkey, keys
 
 tagad = datetime.now()
 
 API_KEY = os.getenv("LP_KEY")
+
+LAIKA_LIM = 10 #s laika prognozes pieprasījuma max gaidīšanas laiks
+PAZINO_KLUDA = "Neizdevās iegūt laika prognozi"
+
+log = logging.getLogger("burtot.laikaprog")
 
 pilseta = "Riga"
 
