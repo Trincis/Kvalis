@@ -12,6 +12,7 @@ Autors: Katrīna Anna Graudiņa, kg21076
 """
 import os.path
 import base64
+import logging
 from getkey import getkey, keys
 
 from google.auth.transport.requests import Request
@@ -20,12 +21,18 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
+from google.auth.exceptions import GoogleAuthError, RefreshError
+
 from email.message import EmailMessage
 
 from std_msgs.msg import String
 import rospy
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]#var tikai lasīt
+
+PAZINO_KLUDA = "Neizdevās iegūt e-pastu"
+
+log = logging.getLogger("burtot.epasts")
 
 """
 f-cija pieslegsanas
@@ -37,17 +44,28 @@ def pieslegsanas():
     global creds
     creds = None
 
-    if os.path.exists("token.json"):
-        creds = Credentials.from_authorized_user_file("token.json", SCOPES)
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
-            flow = InstalledAppFlow.from_client_secrets_file("/root/Kvalis/src/real/src/info_ieguve/credentials.json", SCOPES)
-            creds = flow.run_local_server(port=8080, open_browser=False)
+    try:
+        if os.path.exists("token.json"):
+            creds = Credentials.from_authorized_user_file("token.json", SCOPES)
+        if not creds or not creds.valid:
+            if creds and creds.expired and creds.refresh_token:
+                creds.refresh(Request())
+            else:
+                flow = InstalledAppFlow.from_client_secrets_file("/root/Kvalis/src/real/src/info_ieguve/credentials.json", SCOPES)
+                creds = flow.run_local_server(port=8080, open_browser=False)
 
-        with open("token.json", "w") as token:
-            token.write(creds.to_json())
+            with open("token.json", "w") as token:
+                token.write(creds.to_json())
+    except FileNotFoundError as e:
+        raise zino.LapaKluda(f"Nav atrasts autorizācijas fails: {e.filename}") from e
+    except RefreshError as e:
+        raise zino.LapaKluda("Gmail tokens nav derīgs vai beidzies tā termiņš. Izdzēs token.json un atkārtoti autorizējies") from e
+    except GoogleAuthError as e:
+        raise zino.LapaKluda(f"Gmail autorizācijas kļūda: {type(e).__name__}") from e
+    except ValueError as e:
+        raise zino.LapaKluda(f"Fails token.json ir bojāts; Izdzēs token.json un atkārtoti autorizējies") from e
+    except OSError as e:
+        raise zino.LapaKluda(f"Neizdevās pabeigt autorizāciju: {e}") from e
 
 """
 f-cija vestulu_saraksts()
@@ -64,7 +82,11 @@ def vestulu_saraksts(service, mekle='', birka='INBOX'):
                 userId="me", id=v["id"], format="metadata",
                 metadataHeaders=["Subject", "From"]
                 ).execute()
-        headers = msg["payload"]["headers"]
+        try:
+            headers = msg["payload"]["headers"]
+        except KeyError as e:
+            raise zino.SatursKluda(f"Vēstulei {v['id']} nav galveņu") from e
+
         temas = []
         sutitaji = []
 
@@ -84,12 +106,15 @@ f-cija izvelne()
  nodrošina navigācijas un izvēles iespējas vārdnīcas tipa mainīgā atlēgās ?
 """
 def izvelne(service, vestules, pub):
+    if not vestules:
+        raise zino.SatursKluda("Tukša izvēlne")
     index = 0
 
     while True:
 
         print(f"{vestules[index]['sūtītājs']} - {vestules[index]['tēma']}")
-        pub.publish(f"{vestules[index]['sūtītājs']} - {vestules[index]['tēma']}")
+        if pub is not None:
+            pub.publish(f"{vestules[index]['sūtītājs']} - {vestules[index]['tēma']}")
 
         key = getkey()
         if key == keys.LEFT:
@@ -101,7 +126,7 @@ def izvelne(service, vestules, pub):
             att64 = iegust_pielikumus(service, vestules[index]["id"])
             return {"nosaukums": vestules[index]['tēma'], "saturs": saturs, "att64": att64, "avots": "ep"}
         else:
-            print("izgāja")#kkā mož loggot šo, bet ne izvadīt uz ekrāna?
+            log.info("Lietotājs atcēla izvēli")
             return 0
 
 """
@@ -125,21 +150,24 @@ def iegust_pielikumus(service, vid, user_id="me"):
 
     att64 = []
 
-    for dala in dalas(vestule["payload"]):
-        kermenis = dala["body"]
-        if "attachmentId" in kermenis:
-            attels = service.users().messagess().attachements().get(
-                    userid=user_id, messageid=vid, id=kermenis["attachment"]
-                    ).execute()
-            dati = attels["data"]
-        else:
-            dati = kermenis.get("data") #mazs fails far būt epasta ķermenī
-            if not dati:
-                continue
+    try:
+        for dala in dalas(vestule["payload"]):
+            kermenis = dala["body"]
+            if "attachmentId" in kermenis:
+                attels = service.users().messagess().attachements().get(
+                        userid=user_id, messageid=vid, id=kermenis["attachment"]
+                        ).execute()
+                dati = attels["data"]
+            else:
+                dati = kermenis.get("data") #mazs fails far būt epasta ķermenī
+                if not dati:
+                    continue
 
-        baiti = base64.urlsafe_b64decode(dati)
-        attels64 = base64.b64encode(baiti).decode("ascii")
-        att64.append(attels64)
+            baiti = base64.urlsafe_b64decode(dati)
+            attels64 = base64.b64encode(baiti).decode("ascii")
+            att64.append(attels64)
+    except (KeyError, ValueError) as e:
+        raise zino.SatursKludas(f"Nevarēja nolasīt vēstules {vid} pielikumus ({e!r})") from e
 
     return att64
 
@@ -156,14 +184,17 @@ def dabut_saturu(service, vid):
 
     def dabut_tekstu(dala): #atrod satura daļas un atkodē tās no base64
         if dala.get("mimeType") == "text/plain" or dala.get("mimeType") == "text/html" and "data" in dala.get("body", {}):
-            return base64.urlsafe_b64decode(dala["body"]["data"]).decode("utf-8", errors="replace")
+            return base64.urlsafe_b64decode((dala["body"]["data"]).decode("utf-8", errors="replace") + "=" * (-len(dati)%4))
         for apaksa in dala.get("parts", []):
             teksts = dabut_tekstu(apaksa)
             if teksts:
                 return teksts
 
         return None
-    saturs = dabut_tekstu(payload)
+    try:
+        saturs = dabut_tekstu(payload)
+    except (KeyError, ValueError) as e:
+        raise zino.SatursKluda(f"Neizdevās iegūt vēstules {vid} saturu ({e!r})") from e
 
     return saturs or "(saturs nav iegūts)"
 
@@ -174,24 +205,31 @@ f-cija main()
  kā rezultātu atgriež vārdnīcas tipa mainīgo info, kas satur vēstules tēmu, saturu un avota marķējumu 'ep'
 """
 def main(pub=None):
-    pieslegsanas()
-
     try:
+        pieslegsanas()
         service = build("gmail", "v1", credentials = creds)
-
         vestules = vestulu_saraksts(service)
 
         if not vestules:
             print("Tukšs")
-            pub.publish("Tukšs")
+            if pub is not None:                    
+                pub.publish("Tukšs")
         else:
             saturs = izvelne(service, vestules, pub)
-            print(saturs)
+            if not saturs:
+                return None
+            print(saturs)                
             return saturs
+
     except HttpError as error:
-        #TODO apstrādāt Gmail API kļūdas
-        print(f"Notika kļūda: {error}")
-        pub.publish(f"Notika kļūda: {error}")
+        log.exception(f"Gmail API kļūda (HTTP {error.resp.status}): {error}")
+        if pub is not None:
+            pub.publish(PAZINO_KLUDA)
+    except (zino.LapaKluda, zino.SatursKluda, GoogleAuthError, OSError) as e:
+        log.exception(f"epasta iegūšana neizdevās: {e}")
+        if pub is not None:
+            pub.publish(PAZINO_KLUDA)
+    return None
 
 if __name__ == "__main__":
     main()
