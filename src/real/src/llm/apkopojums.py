@@ -3,7 +3,7 @@ Programma izveidota: 20.10.2026
 Programma veic pieprasījumu uz hpc esošā textgen palaistā EuroLLM22B
 Programma izveido modelim nosūtāmo uzvedni no uzvedne.txt teksta un padotā mainīgā (vārdnīca) vērtībām
 
-Pēdējās izmaiņas: 19.12.2026 - kļūdu apstrāde
+Pēdējās izmaiņas: 21.12.2026 - kļūdu labojums
 
 Programmas autors: Katrīna Anna Graudiņa, kg21076
 """
@@ -11,8 +11,14 @@ Programmas autors: Katrīna Anna Graudiņa, kg21076
 import requests
 import os
 import json
-import llm.bildem
 import logging
+
+"""
+import sys
+sys.path.insert(0, "../pazinojumi")
+
+import zinojumi as zino
+"""
 import pazinojumi.zinojumi as zino
 
 MODELIS = "utter-project_EuroLLM-22B-Instruct-2512-Q4_K_M.gguf"
@@ -83,7 +89,7 @@ f-cija modelis_jau_ir()
 """
 def modelis_jau_ir(modelis=MODELIS):
     try:
-        r=requests.post(url="http://127.0.0.1:5000/v1/internal/model/info", timeout=INFO_LAIKA_LIM)
+        r=requests.get(url="http://127.0.0.1:5000/v1/internal/model/info", timeout=INFO_LAIKA_LIM)
     except requests.TimeoutError as e:
         raise zino.LapaKluda("Textgen neatbild uz pieprasījumu par esošo modeli") from e
     except requests.ConnectionError as e:
@@ -155,21 +161,21 @@ def apkopo(info):
                     timeout=ATB_LAIKA_LIM
                     )
         except requests.TimeoutError as e:
-            raise zino.LapaKluda("Valodas modelis neatbildēja noteiktajā laikā") from e
+            raise zino.LapaKluda("LLM neatbildēja noteiktajā laikā") from e
         except requests.ConnectionError as e:
             raise zino.LapaKluda("Nac savienojuma ar Textgen serveri (127.0.0.1:5000)") from e
         except requests.RequestException as e:
             raise zino.LapaKluda(f"Pieprasījuma kļūda: {type(e).__name__}") from e
 
         if response.status_code != 200:
-            raise zino.LapaKluda(f"Textgen serveris atbildēja ar HTTP {response.status_code}: {response.text[:200]}")
+            raise zino.LapaKluda(f"LLM serveris atbildēja ar HTTP {response.status_code}: {response.text[:200]}")
         #print("Statuss:", response.status_code)
         #print("Atbilde:", response.json())
 
         try:
             text = response.json()["choices"][0]["text"]
         except (KeyError, IndexError, TypeError, ValueError) as e:
-            raise zino.SatursKluda(f"Neatbilstoša LLM atbildes forma: {response.text[:200]}") from e
+            raise zino.SatursKluda(f"Nedīta LLM atbilde: {response.text[:200]}") from e
         #teksts = response.text
         #text = json.loads(teksts)["content"]
         try:
@@ -193,3 +199,10 @@ def apkopo(info):
     else: #kļūdas paziņojuma vieta?
         print("nepazīstu tādu")
         return -2
+
+if __name__=="__main__":
+    info = {"Nosaukums": "Labdarības maratonā «Dod pieci!» saziedoti 602 379 eiro ",
+    "Saturs": "Ceturtdien, 17. decembrī, noslēdzās Latvijas Sabiedriskā medija (LSM) labdarības maratons 'Dod pieci!', kurā saziedoti 602 379  eiro, kas palīdzēs apmaksāt palīdzību cilvēkiem ar īpaši augstu paškaitējuma vai pašnāvības risku.Stikla studijā pagājušas piepildītas sešas diennaktis – uzklausīti aizkustinoši ziedotāju stāsti, nozares ekspertu viedokļi, tēmas viesu pieredze, kā arī visdažādāko žanru skaņdarbi. Visi labdarības maratonā saziedotie līdzekļi tiks novirzīti Ziedot.lv, lai sniegtu pierādījumos balstītus palīdzības mehānismus cilvēkiem pēc pašnāvības mēģinājuma un cilvēkiem ar augstu paškaitējuma vai pašnāvības risku. Jau tagad pie Ziedot.lv vēršas cilvēki ar lielu cerību saņemt palīdzību, jo paši ilgtermiņā nespēj segt terapijas izmaksas. Pieteikties atbalstam iespējams interneta vietnē Ziedot.lv. Aktīvi interesējas arī par to, kā atbalstīt krīzē nonākušus tuviniekus, savukārt cilvēki, kuri paši piedzīvojuši paškaitējumu vai pašnāvības mēģinājumu, vēlas noskaidrot, kā saņemt nepieciešamo atbalstu. Daudzi atzīst, ka dzirdētais un uzzinātais sniedz vērtīgu informāciju, iedrošina un palīdz justies sadzirdētiem.",
+"avots": "lsm"}
+    apkopots = apkopo(info)
+    print(apkopots["apkopojums"])

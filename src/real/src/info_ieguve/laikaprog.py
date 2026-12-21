@@ -11,6 +11,14 @@ Autors: Katrīna Anna Graudiņa, kg21076
 import requests
 import os
 import logging
+
+"""
+import sys
+sys.path.insert(0, "../pazinojumi")
+
+import zinojumi as zino
+"""
+
 import pazinojumi. zinojumi as zino
 from datetime import date, datetime, timedelta
 from getkey import getkey, keys
@@ -82,11 +90,11 @@ def laiks_tagad():
     except (KeyError, IndexError, TypeError, ValueError) as e:
         raise zino.SatursKluda(f"Nekorekta laika prognozes atbilde (trūkst vai nederīgs lauks {e!r})")
 
-        datums = tagad.strftime("%d.%m.%Y")
+    datums = tagad.strftime("%d.%m.%Y")
 
-        teksts = (f"Datums ({datums}) {apstakli} temperatūra ({temp})C sajūta kā ({jutas})C Vēja ātrums ({vejs}) m/s vēja virziens {vvirz}")
-        if nokrisni:
-            teksts += (f" nokrišņi ({nokrisni}) mm/h")
+    teksts = (f"Datums ({datums}) {apstakli} temperatūra ({temp})C sajūta kā ({jutas})C Vēja ātrums ({vejs}) m/s vēja virziens {vvirz}")
+    if nokrisni:
+        teksts += (f" nokrišņi ({nokrisni}) mm/h")
 
         print(teksts)
         return teksts
@@ -201,7 +209,7 @@ f-cija izvelne()
  kā rezultātu atgriež lietotāja izvēlēto vērtību
  nodrošina navigācijas un izvēles iespējas vārdnīcas tipa mainīgā atlēgās ?
 """
-def izvelne(sar, pub):
+def izvelne(sar, pub=None):
     if not sar:
         raise zino.SatursKluda("tukša izvēlne")
     index = 0

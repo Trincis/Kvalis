@@ -61,6 +61,7 @@ class Tveriens:
 
         c = None
         try:
+            print()
             self.pozas_izpilde("atvert")
         
             ok = 1
@@ -107,7 +108,7 @@ class Tveriens:
     def pozas_izpilde(self, grasp):
         try:
             loc = len(self.grasp_yaml['locitavas'])
-            vert = len(self.grasp_yaml['locitavas'][grasp])
+            vert = len(self.grasp_yaml['tverieni'][grasp])
             starp = loc != vert #vai vienāda garuma saraksti
         except (KeyError, TypeError) as e:
             raise zino.SatursKluda(f"Nav derīga poza ''{grasp}' ({e!r})")from e
@@ -145,8 +146,8 @@ class Tveriens:
                         idx = self.grasp_yaml['locitavas'].index(loc) #atrod locītavas indeksu, lai var ievietot pozīciju pareizajā vietā
                         base[idx] = vert 
                     tp.positions = base
-                if len(tp.position != len(self.grasp_yaml['locitavas'])):
-                    raise zino.SatursKluda(f"Kustības '{kust}' punktā {nr} ir {len(tp.positions)} vērtības, bet locītavas ir {len(self.grasp_yaml['ļocitavas'])}")
+                if len(tp.positions) != len(self.grasp_yaml['locitavas']):
+                    raise zino.SatursKluda(f"Kustības '{kust}' punktā {nr} ir {len(tp.positions)} vērtības, bet locītavas ir {len(self.grasp_yaml['locitavas'])}")
                 
                 tp.velocities = [0.0] * len(self.grasp_yaml['locitavas'])
                 tp.accelerations = [0.0] * len(self.grasp_yaml['locitavas'])

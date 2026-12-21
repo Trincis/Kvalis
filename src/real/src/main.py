@@ -45,17 +45,22 @@ def izvade_5dienas(saturs, pub):
         else: ok = False
     
 def apstrade(info, pub):
+    print("apstrāde sākta")
     rezultats = {}
     #normalizācija
     if info["att64"] != None:
-        try:
+        print("attēls atrasts")
+        try:#kkas te nepatīk
             attels = bildem.aprakstam(info["att64"])
             rezultats.update({"attēls": attels})
+            print("attēlam viss ok")
         except (zino.LapaKluda, zino.SatursKluda) as e:
             log.warning(f"Trūkst attēla apraksta: {e}")
+            print("Kļūdijos")
     
     #apkopojums
     rezultats = apkopojums.apkopo(info)
+    print("rezultats ok")
 
     #info izvade uz plaukstas
     print(str(rezultats))
@@ -118,7 +123,11 @@ def mainmain():
             if info == None: #Atcēla izvēli vai bija kļūda
                 continue
 
+            print(str(info))
+            
+            #neuzrāda kļūdas iemeslu, jo ir apslēpts try
             apstrade(info, pub)
+            print("apstrāde bija")#šo neizprintēja, kkur pirms tam kļūda
 
             print("Enter - turpināt, ESC - iziet")
             pub.publish("Enter - turpināt, ESC - iziet")
@@ -132,6 +141,7 @@ def mainmain():
             pub.publish(PAZINO_KLUDA)
         except (rospy.ROSInterruptException, KeyboardInterrupt):
             break
+        #Šis man neko neizsaka
         except Exception:
             log.exception("Neparedzēta kļūda")
             print(PAZINO_NEPAREDZ)
