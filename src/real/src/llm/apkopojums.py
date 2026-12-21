@@ -3,19 +3,24 @@ Programma izveidota: 20.10.2026
 Programma veic pieprasījumu uz hpc esošā textgen palaistā EuroLLM22B
 Programma izveido modelim nosūtāmo uzvedni no uzvedne.txt teksta un padotā mainīgā (vārdnīca) vērtībām
 
-Pēdējās izmaiņas: 17.11.2026 - komentāri
+Pēdējās izmaiņas: 19.12.2026 - kļūdu apstrāde
 
 Programmas autors: Katrīna Anna Graudiņa, kg21076
 """
-#TODO:
-#uztaisīt, ka kods aizvieto uzvednes.txt esošos {{NOSAUKUMS}} un {{TEKSTS}} (vajadzīgs pēc tam info ievietošanai)
-#
+
 import requests
 import os
 import json
 import llm.bildem
+import logging
+import pazinojumi.zinojumi as zino
 
 MODELIS = "utter-project_EuroLLM-22B-Instruct-2512-Q4_K_M.gguf"
+IELADE_LAIKA_LIM = (5, 600) #sekundes (savienojumam, atbildei)
+INFO_LAIKA_LIM = (5, 10) #sekundes
+ATB_LAIKA_LIM = (5, 300) #sekundes
+
+log = logging.Logger("burtot.apkopojums")
 
 """
 f-cija ievieto_info()
@@ -24,6 +29,8 @@ f-cija ievieto_info()
 def ievieto_info(uzvedne, info):
     for a, v in info.items():
         uzvedne = uzvedne.replace("{{"+a.upper()+"}}", str(v))
+        #TODO: pārbaudīt vai ir vēl kādas {{***}} palikušas
+        #ja palikušas - satura, kļūda, ka kkas nav aizvietots/aizpildīts
     return uzvedne
 
 """
@@ -53,21 +60,46 @@ f-cija ielade_modeli()
 """
 def ielade_modeli(modelis=MODELIS):
     payload = {"model_name": modelis}
-    r = requests.post(
-            url="http://127.0.0.1:5000/v1/internal/model/load",
-            json=payload)
+    try:
+        r = requests.post(
+                url="http://127.0.0.1:5000/v1/internal/model/load",
+                json=payload,
+                timeout=IELADE_LAIKA_LIM)
+    except requests.Timeout as e:
+        raise zino.LapaKluda("Modeļa ielāde pārsniedza maksimālo gaidīšanas laiku") from e
+    except requests.ConnectionError as e:
+        raise zino.LapaKluda("Nav savienojuma ar Textgen serveri (127.0.0.1:5000)") from e
+    except requests.RequestException as e:
+        raise zino.LapaKluda(f"Modeļa ielādes pieprasījuma kļūda: {type(e).__name__}") from e
+        
     if r.status_code == 200:
         return 0
     else:
-        return -1 #derētu arī pielikt dažādo kļūdu kodu uzrādīšanos...
+        raise zino.LapaKluda(f"Modeļa ielāde neizdevās (HTTP {r.status_code}): {r.text[:200]})")
 
 """
 f-cija modelis_jau_ir()
  kā rezultātu atgriež True, ja EuroLLM modelis jau ir ielādēts uz servera. Pretējā gadījumā atgriež False
 """
 def modelis_jau_ir(modelis=MODELIS):
-    r=requests.post(url="http://127.0.0.1:5000/v1/internal/model/info")
-    mm = r.json()
+    try:
+        r=requests.post(url="http://127.0.0.1:5000/v1/internal/model/info", timeout=INFO_LAIKA_LIM)
+    except requests.TimeoutError as e:
+        raise zino.LapaKluda("Textgen neatbild uz pieprasījumu par esošo modeli") from e
+    except requests.ConnectionError as e:
+        raise zino.LapaKluda("Nav savienojuma ar Textgen serveri (127.0.0.1:5000)") from e
+    except requests.RequestException as e:
+        raise zino.LapaKluda(f"Pieprasījuma kļūda: {type(e).__name__}") from e
+
+    if r.status_code != 200:
+        raise zino.LapaKluda(f"Neizdevās iegūt modeļa informāciju (HTTP {r.status_code}): {r.text[:200]})")
+    
+    try:
+        mm = r.json()
+        if not isinstance(mm, dict):
+            raise ValueError("Atbilde nav vārdnīcas tipa mainīgais")
+    except ValueError as e:
+        raise zino.SatursKluda("Textgen atbilde par esošo modeli nav derīga") from e
     if mm.get('model_name')==modelis: return True
     else: return False
 
@@ -79,10 +111,16 @@ f-cija apkopo()
  programmas apkopojums.py galvenā f-cija
 """
 def apkopo(info):
+    if not isinstance(info, dict) or "avots" not in info:
+        raise zino.SatursKluda("LLM padotā informācija nav korekta")
+    
     if info["avots"] not in ("lp"):
         if not modelis_jau_ir():
             r = ielade_modeli()
-            print(modelis_jau_ir())
+            ir_ielad = modelis_jau_ir()
+            print(ir_ielad)
+            if not ir_ielad:
+                log.warning(f"Nepareizais modelis pēc modeļa {MODELIS} ielādes")
 
         url = "http://127.0.0.1:5000/v1/completions"
 
@@ -90,8 +128,13 @@ def apkopo(info):
                 "Content-Type": "application/json"
                 }
 
-        with open("/root/Kvalis/src/real/src/llm/uzvedne.txt", encoding="utf-8") as f:
-            paraugs = f.read()
+        try:
+            with open("/root/Kvalis/src/real/src/llm/uzvedne.txt", encoding="utf-8") as f:
+                paraugs = f.read()
+        except FileNotFoundError as e:
+            raise zino.SatursKluda(f"Nav atrasts uzvednes fails: {e.filename}") from e
+        except (OSError, UnicodeDecodeError) as e:
+            raise zino.SatursKluda(f"Kļūda lasot uzvednes failu: {e}") from e
 
         #info {"nosaukums": nos, "saturs": teksts} piem ziņu raksts
         uzvedne = ievieto_info(paraugs, info)
@@ -103,23 +146,42 @@ def apkopo(info):
                 "top_p": 0.95,
                 "top_k": 20
                 }
+        
+        try:
+            response = requests.post(
+                    url,
+                    headers=headers,
+                    json=payload,
+                    timeout=ATB_LAIKA_LIM
+                    )
+        except requests.TimeoutError as e:
+            raise zino.LapaKluda("Valodas modelis neatbildēja noteiktajā laikā") from e
+        except requests.ConnectionError as e:
+            raise zino.LapaKluda("Nac savienojuma ar Textgen serveri (127.0.0.1:5000)") from e
+        except requests.RequestException as e:
+            raise zino.LapaKluda(f"Pieprasījuma kļūda: {type(e).__name__}") from e
 
-        response = requests.post(
-                url,
-                headers=headers,
-                json=payload
-                )
-
+        if response.status_code != 200:
+            raise zino.LapaKluda(f"Textgen serveris atbildēja ar HTTP {response.status_code}: {response.text[:200]}")
         #print("Statuss:", response.status_code)
         #print("Atbilde:", response.json())
 
-        text = response.json()["choices"][0]["text"]
+        try:
+            text = response.json()["choices"][0]["text"]
+        except (KeyError, IndexError, TypeError, ValueError) as e:
+            raise zino.SatursKluda(f"Neatbilstoša LLM atbildes forma: {response.text[:200]}") from e
         #teksts = response.text
         #text = json.loads(teksts)["content"]
-        dati = json.loads(text)
+        try:
+            dati = json.loads(text)
+        except json.JSONDecodeError as e:
+            raise zino.SatursKluda(f"LLM atbilde nav derīgs JSON {text[:200]}") from e
 
-        dati["apkopojums"] = sagatavo_izvadam(dati["apkopojums"])
-        dati["fakti"] = sagatavo_izvadam(dati["fakti"])
+        try:
+            dati["apkopojums"] = sagatavo_izvadam(dati["apkopojums"])
+            dati["fakti"] = sagatavo_izvadam(dati["fakti"])
+        except (KeyError,TypeError) as e:
+            raise zino.SatursKluda(f"LLM JSON trūkst lauka vai tas ir nekorekts (){e!r}") from e
         dati.update({"avots": info["avots"]})
 
         return dati

@@ -12,6 +12,9 @@ class StopLietotajs(Exception):
     """Lietotājs apturēja"""
 
 
+class KustibaKluda(Exception):
+    """Traucēta kustība"""
+
 
 
 class ZinasKluda(Exception):

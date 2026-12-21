@@ -123,7 +123,7 @@ def dati_teksta(diena, prog_dati):
     except (KeyError, IndexError, TypeError, ValueError) as e:
         raise zino.SatursKluda("Nekorekta laika prognozes atbilde (trūkst vai nederīgs lauks {e!r})")
     if apstkods == 0:
-        raise zino,SatursKluda(f"Nav laika prognozes datu izvēlētajai dienai {diena}")
+        raise zino.SatursKluda(f"Nav laika prognozes datu izvēlētajai dienai {diena}")
 
     datums = tagad.strftime("%d.%m.%Y")
     teksts = (f"Datums ({datums}) {apstapraksts} zemākā temperatūra ({mintemp}) augstākā temperatūra ({maxtemp}) Vēja ātrums ({vejsa}) m/s vēja virziens {vejsv}  ")
@@ -184,7 +184,7 @@ def piecas_dienas(dienas):
         #atgriezt datus?
         return saturs #jāpārveido, tā, ka normāli izvada. mož pat arī ar izvēlni un satura izdrukāšanu? idk
     else:
-        raise zino.LapaKluda(API_KLUDAS.get(prog_dati.satus_code, f"Laika prognozes API kļūda: HTTP{prog_dati.status_code}"))
+        raise zino.LapaKluda(API_KLUDA.get(prog_dati.satus_code, f"Laika prognozes API kļūda: HTTP{prog_dati.status_code}"))
 
 """
 f-cija dabut_dienas()
@@ -249,7 +249,7 @@ def main(pub=None):
     except (zino.LapaKluda, zino.SatursKluda) as e:
         log.exception("Neizdevās iegūt laika prognoze: {e}")
         if pub is not None:
-            pub.publish(PAZIN_KLUDA)
+            pub.publish(PAZINO_KLUDA)
         return None
 
 if __name__=="__main__":

@@ -15,90 +15,127 @@ from llm import apkopojums, bildem
 import rospy
 from std_msgs.msg import String
 from getkey import getkey, keys
+import logging
+import pazinojumi.zinojumi as zino
 
-#t = Tveriens()
+IZEJA = keys.ESC
+PAZINO_KLUDA = "Neizdevās iegūt informāciju"
+PAZINO_NEPAREDZ = "Notika kļūda"
 
-def mainmain():
-    cont = 1
-    while cont:
-        #varētu uztaisīt, ka rospy mezglu sāknē tikai, ja ir rosmasters
-        rospy.init_node("burtot", anonymous=True)
-        #izveido publiskotāju, kas nosūta tekstu uz ros tēmu
-        pub = rospy.Publisher('/burtot/teksts', String, queue_size=10)
-        #def vai_beidza(result): #TODO uztaisīt call back f-ciju kas apstrādā tēmas atgrieztos datus
+log = logging.getLogger("burtot.main")
 
-        #sub = rospy.Subscriber('/burtojam/result', bool) #TODO nevis šei pārbauda vai robots izburtojis, bet pašā actionserver/actionclient to skatīties
-        #lietotāja izvēle ko grib
-        ko = 0
-        info = None
-        ko = input("1 - laika prognoze, 2 - ziņas, 3 - epasts")
-        #info dabūšana
-        #TODO: nomainīt uz getkey variantu
-        if ko == '1': #laika prognoze
-            info = laikaprog.main(pub)
-        elif ko == '2': #ziņas
-            info = zinas.main(pub) #TODO uztaisīt, ka var nākamo ziņu lasīt neizejot
-        elif ko == '3':#epasts
-            info = epasts.main(pub)#TODO uztaisīt, ka var nākamo epastu lasīt neizejot
-
-        rezultats = {}
-        #normalizācija
-        if info["att64"] != None:
+def izvade_5dienas(saturs, pub):
+    dat = list(saturs["saturs"].keys())
+    info = list(saturs["saturs"].values())
+    index = 0
+    ok = True
+    
+    while ok:
+        atsl = getkey()
+        print(str(dat[index]))
+        pub.publish(str(dat[index]))
+        
+        if atsl == keys.RIGHT:
+            index = (index+1)%len(dat)
+        elif atsl == keys.LEFT:
+            index = (index-1)%len(dat)
+        elif atsl == keys.ENTER:
+            print(str(info[index]))
+            pub.publish(str(info[index]))
+        else: ok = False
+    
+def apstrade(info, pub):
+    rezultats = {}
+    #normalizācija
+    if info["att64"] != None:
+        try:
             attels = bildem.aprakstam(info["att64"])
             rezultats.update({"attēls": attels})
-
-        #apkopojums
-        apkopots = apkopojums.apkopo(info)
-
-        rezultats = apkopots
-
-        print(str(rezultats))
-        #info izvade uz plaukstas
-        print(str(rezultats))
-        if rezultats["avots"] != "lp":
-            pub.publish(rezultats["apkopojums"])
-            #kkā jādabū, ka pagaida burtošanas beigas
-            pub.publish("Vēlaties vairāk informācijas? (1) - jā, (0) - nē")
-            print("Vēlaties vairāk informācijas? 1 - jā, 0 - nē")
-            atsl = getkey()
-            if atsl == keys.N1:
-                #izvēlne tam ko grib redzēt no papildus info
-                #izvada faktus uz plaukstas
-                pub.publish(str(rezultats["fakti"]))
-            #else: continue
-
-
-        elif rezultats["avots"] == "lp":
-            if not rezultats["nosaukums"] == "5dienas":
-                pub.publish(rezultats["saturs"])
-                print(rezultats["saturs"])
-            elif rezultats["nosaukums"] == "5dienas": #izvade ar izvēlni, lai nav vnk liels informācijas blāķis
-                dat = list(rezultats["saturs"].keys())
-                info = list(rezultats["saturs"].values())
-                index = 0
-                ok = True
-
-                while ok:
-                    atsl = getkey()
-                    print(str(dat[index]))
-                    pub.publish(str(dat[index]))
+        except (zino.LapaKluda, zino.SatursKluda) as e:
+            log.warning(f"Trūkst attēla apraksta: {e}")
     
-                    if atsl == keys.RIGHT:
-                        index = (index+1)%len(dat)
-                    elif atsl == keys.LEFT:
-                        index = (index-1)%len(dat)
-                    elif atsl == keys.ENTER:
-                        print(str(info[index]))
-                        pub.publish(str(info[index]))
-                    else: ok = False
+    #apkopojums
+    rezultats = apkopojums.apkopo(info)
 
-        key = getkey()
-        print("spiediet ESC, lai aizvērtu programmu. Citādi turpiniet ar nākamo izvēli")
-        #viņš baigi ieloopo... nav forši
-        #TODO salabot šo cilpošanu, lai nav nekā dīvaina
-        if key == keys.ESC or rospy.is_shutdown():
-            cont = 0
-        else : cont = 1
+    #info izvade uz plaukstas
+    print(str(rezultats))
+    if rezultats["avots"] != "lp":
+        pub.publish(rezultats["apkopojums"])
+        #kkā jādabū, ka pagaida burtošanas beigas
+        pub.publish("Vēlaties vairāk informācijas? (1) - jā, (0) - nē")
+        print("Vēlaties vairāk informācijas? 1 - jā, 0 - nē")
+        atsl = getkey()
+        if atsl == keys.N1:
+            #izvēlne tam ko grib redzēt no papildus info
+            #izvada faktus uz plaukstas
+            pub.publish(str(rezultats["fakti"]))
+            #izvada attēla aprakstu
+        #else: continue
+    
+    
+    elif rezultats["avots"] == "lp":
+        if not rezultats["nosaukums"] == "5dienas":
+            pub.publish(rezultats["saturs"])
+            print(rezultats["saturs"])
+        elif rezultats["nosaukums"] == "5dienas": #izvade ar izvēlni, lai nav vnk liels informācijas blāķis
+            izvade_5dienas()
 
 
-mainmain()
+def mainmain():
+    #varētu uztaisīt, ka rospy mezglu sāknē tikai, ja ir rosmasters
+    rospy.init_node("burtot", anonymous=True)
+    #izveido publiskotāju, kas nosūta tekstu uz ros tēmu
+    pub = rospy.Publisher('/burtot/teksts', String, queue_size=10)
+    rospy.sleep(1.0)
+    #def vai_beidza(result): #TODO uztaisīt call back f-ciju kas apstrādā tēmas atgrieztos datus
+
+    #sub = rospy.Subscriber('/burtojam/result', bool) #TODO nevis šei pārbauda vai robots izburtojis, bet pašā actionserver/actionclient to skatīties
+    #lietotāja izvēle ko grib
+    while not rospy.is_shutdown():
+        try:
+            ko = 0
+            info = None
+            print("1 - laika prognoze, 2 - ziņas, 3 - epasts")
+            pub.publish("(1) - laika prognoze, (2) - ziņas, (3) - epasts")
+            ko = getkey()
+
+            if ko == IZEJA:
+                break
+            if ko not in ('1', '2', '3'):
+                print("Nezināma izvēle")
+                pub.publish("Nezināma izvēle")
+                continue
+
+            #info dabūšana
+            #TODO: nomainīt uz getkey variantu
+            if ko == '1': #laika prognoze
+                info = laikaprog.main(pub)
+            elif ko == '2': #ziņas
+                info = zinas.main(pub) #TODO uztaisīt, ka var nākamo ziņu lasīt neizejot
+            elif ko == '3':#epasts
+                info = epasts.main(pub)#TODO uztaisīt, ka var nākamo epastu lasīt neizejot
+
+            if info == None: #Atcēla izvēli vai bija kļūda
+                continue
+
+            apstrade(info, pub)
+
+            print("Enter - turpināt, ESC - iziet")
+            pub.publish("Enter - turpināt, ESC - iziet")
+            cont = getkey()
+            if cont == IZEJA or rospy.is_shutdown:
+                break
+
+        except (zino.LapaKluda, zino.SatursKluda) as e:
+            log.exception(f"Informācijas apstrāde neizdevās: {e}")
+            print(PAZINO_KLUDA)
+            pub.publish(PAZINO_KLUDA)
+        except (rospy.ROSInterruptException, KeyboardInterrupt):
+            break
+        except Exception:
+            log.exception("Neparedzēta kļūda")
+            print(PAZINO_NEPAREDZ)
+            pub.publish(PAZINO_NEPAREDZ)
+
+if __name__ == "__main__":
+    mainmain()
