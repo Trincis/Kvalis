@@ -16,6 +16,7 @@ import rospy
 from std_msgs.msg import String
 from getkey import getkey, keys
 import logging
+import traceback
 import pazinojumi.zinojumi as zino
 
 IZEJA = keys.ESC
@@ -25,15 +26,16 @@ PAZINO_NEPAREDZ = "Notika kļūda"
 log = logging.getLogger("burtot.main")
 
 def izvade_5dienas(saturs, pub):
+
     dat = list(saturs["saturs"].keys())
     info = list(saturs["saturs"].values())
     index = 0
     ok = True
-    
+   
     while ok:
-        atsl = getkey()
         print(str(dat[index]))
         pub.publish(str(dat[index]))
+        atsl = getkey()
         
         if atsl == keys.RIGHT:
             index = (index+1)%len(dat)
@@ -48,6 +50,7 @@ def apstrade(info, pub):
     print("apstrāde sākta")
     rezultats = {}
     #normalizācija
+    """
     if info["att64"] != None:
         print("attēls atrasts")
         try:#kkas te nepatīk
@@ -57,16 +60,18 @@ def apstrade(info, pub):
         except (zino.LapaKluda, zino.SatursKluda) as e:
             log.warning(f"Trūkst attēla apraksta: {e}")
             print("Kļūdijos")
-    
+    """
     #apkopojums
     rezultats = apkopojums.apkopo(info)
-    print("rezultats ok")
 
     #info izvade uz plaukstas
-    print(str(rezultats))
+    #print(str(rezultats))
+    print(rezultats["avots"])
     if rezultats["avots"] != "lp":
+        print(rezultats["apkopojums"])
         pub.publish(rezultats["apkopojums"])
         #kkā jādabū, ka pagaida burtošanas beigas
+        turp = getkey() #gaida pogas spiedienu
         pub.publish("Vēlaties vairāk informācijas? (1) - jā, (0) - nē")
         print("Vēlaties vairāk informācijas? 1 - jā, 0 - nē")
         atsl = getkey()
@@ -74,16 +79,16 @@ def apstrade(info, pub):
             #izvēlne tam ko grib redzēt no papildus info
             #izvada faktus uz plaukstas
             pub.publish(str(rezultats["fakti"]))
+            print(str(rezultats["fakti"]))
             #izvada attēla aprakstu
-        #else: continue
-    
+        #else: continue    
     
     elif rezultats["avots"] == "lp":
         if not rezultats["nosaukums"] == "5dienas":
             pub.publish(rezultats["saturs"])
             print(rezultats["saturs"])
         elif rezultats["nosaukums"] == "5dienas": #izvade ar izvēlni, lai nav vnk liels informācijas blāķis
-            izvade_5dienas()
+            izvade_5dienas(rezultats, pub)
 
 
 def mainmain():
@@ -127,30 +132,35 @@ def mainmain():
                 info = zinas.main(pub) #TODO uztaisīt, ka var nākamo ziņu lasīt neizejot
             elif ko == '3':#epasts
                 info = epasts.main(pub)#TODO uztaisīt, ka var nākamo epastu lasīt neizejot
+                print("epasta saturs ir saņemts")
 
             if info == None: #Atcēla izvēli vai bija kļūda
                 continue
 
-            print(str(info))
+            #print(str(info))
             
             #neuzrāda kļūdas iemeslu, jo ir apslēpts try
             apstrade(info, pub)
             print("apstrāde bija")#šo neizprintēja, kkur pirms tam kļūda
 
+            turp = getkey() #gaida līdz ir uzspiesta kāda tastatūras poga
             print("Enter - turpināt, ESC - iziet")
             pub.publish("Enter - turpināt, ESC - iziet")
             cont = getkey()
-            if cont == IZEJA or rospy.is_shutdown:
+            if cont == IZEJA or rospy.is_shutdown():
                 break
+            elif cont == keys.ENTER:
+                continue
 
         except (zino.LapaKluda, zino.SatursKluda) as e:
-            log.exception(f"Informācijas apstrāde neizdevās: {e}")
+            print(f"Informācijas apstrāde neizdevās: {e}")
             print(PAZINO_KLUDA)
             pub.publish(PAZINO_KLUDA)
         except (rospy.ROSInterruptException, KeyboardInterrupt):
             break
         #Šis man neko neizsaka
         except Exception:
+            traceback.print_exc()
             log.exception("Neparedzēta kļūda")
             print(PAZINO_NEPAREDZ)
             pub.publish(PAZINO_NEPAREDZ)

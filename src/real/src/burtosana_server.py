@@ -33,7 +33,10 @@ class burtoServeris():
         try:
             for i, burts in enumerate(teksts.lower()):
                 #ja grib apturēt burtošanu pirms tā ir pabeigta
+                print("burtoju mierīgi")
+                print(self._server.is_preempt_requested())
                 if self._server.is_preempt_requested() or rospy.is_shutdown():
+                    print("pārtrauca...")
                     return self.beigt_kustibu()
 
                 self._feedback.izvada_burtu = i

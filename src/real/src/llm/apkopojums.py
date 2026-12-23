@@ -142,6 +142,8 @@ def apkopo(info):
         except (OSError, UnicodeDecodeError) as e:
             raise zino.SatursKluda(f"Kļūda lasot uzvednes failu: {e}") from e
 
+        info["saturs"] = info["saturs"].replace('"', "") #izņem pēdiņas, lai nebojātu LLM atbildi
+        #print(info["saturs"])
         #info {"nosaukums": nos, "saturs": teksts} piem ziņu raksts
         uzvedne = ievieto_info(paraugs, info)
 

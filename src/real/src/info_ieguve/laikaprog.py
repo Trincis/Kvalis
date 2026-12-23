@@ -132,7 +132,7 @@ def dati_teksta(diena, prog_dati):
         raise zino.SatursKluda(f"Nav laika prognozes datu izvēlētajai dienai {diena}")
 
     datums = tagad.strftime("%d.%m.%Y")
-    teksts = (f"Datums ({datums}) {apstapraksts} zemākā temperatūra ({mintemp}) augstākā temperatūra ({maxtemp}) Vēja ātrums ({vejsa}) m/s vēja virziens {vejsv}")
+    teksts = (f"Datums ({diena}) {apstapraksts} zemākā temperatūra ({mintemp}) augstākā temperatūra ({maxtemp}) Vēja ātrums ({vejsa}) m/s vēja virziens {vejsv}")
     
     return teksts
 

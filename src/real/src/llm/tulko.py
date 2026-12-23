@@ -10,13 +10,23 @@ import requests
 import translators as ts
 
 
-#from deep_translator import GoogleTranslator
+from deep_translator import GoogleTranslator, MyMemoryTranslator
 import traceback
+
+import deepl
+import os
+
+API = os.getenv("DEEP")
 """
 f-cija tulkotajs()
  kā rezultātu atgriež padotā teksta tulkojumu latviešu valodā
 """
 def tulkotajs(teksts):
+    tulks = deepl.Translator(API)
+    result = tulks.translate_text(teksts, target_lang="LV")
+    print(result.text)
+
+def tulkotajs2(teksts):
     try:
         print(f"teksta saturs: {teksts}")
         tulkojums = ts.translate_text(query_text=teksts, translator="google", to_language="lv")
@@ -27,20 +37,18 @@ def tulkotajs(teksts):
         print(e)
 
 
-def tulkotajs2(teksts):
+def tulkotajs3(teksts):
     print(f"teksta saturs: {teksts}")
 
     try:
-        tulkojums = GoogleTranslator(source="auto", target="lv").translate(teksts)
-    except Exception:
-        traceback.print_exc()
-        try:
-            tulkojums = ts.translate_text(
-                query_text=teksts, translator="bing", to_language="lv"
-            )
-        except Exception:
-            traceback.print_exc()
-            return None
+        return GoogleTranslator(source="auto", target="lv").translate(teksts)
+    except Exception as e:
+        print(f"Googles kļūda: {e}")
+    try:
+        return MyMemoryTranslator(source="en-GB", target="lv-LV").translate(teksts)
+    except Exception as e:
+        print(f"MyMemory kļūda: {e}")
+        return None
 
     print(tulkojums)
     return tulkojums
