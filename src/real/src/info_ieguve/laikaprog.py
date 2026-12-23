@@ -4,7 +4,7 @@ laikaprog.py
 Programma ar OpenWeather API pieprasījumiem iegūst laika prognozes datus. 
 Kā rezultātu izvada laika prognozes datus.
 
-Pēdējie jauninājumi: 17.11.2026 - komentāri
+Pēdējie jauninājumi: 22.12.2026 - laboju laika prognoze tagad, noņēmu info izvadi 5 dienu prognozei
 
 Autors: Katrīna Anna Graudiņa, kg21076
 """
@@ -73,7 +73,7 @@ def laiks_tagad():
     except requests.ConnectionError:
         raise zino.LapaKluda("Nav savienojuma") from None
     except requests.RequestException as e:
-        raise zino.LapaKluda(f"Laika prognozes pieprasījuma kļūda: {type(e).__name__}")
+        raise zino.LapaKluda(f"Laika prognozes pieprasījuma kļūda: {type(e).__name__}") from e
 
     try: 
         apstakli = laikaprog_dati.json()['weather'][0]['description']
@@ -88,7 +88,7 @@ def laiks_tagad():
         elif 'snow' in laikaprog_dati.json():
             nokrisni = laikaprog_dati.json()['snow']['1h']
     except (KeyError, IndexError, TypeError, ValueError) as e:
-        raise zino.SatursKluda(f"Nekorekta laika prognozes atbilde (trūkst vai nederīgs lauks {e!r})")
+        raise zino.SatursKluda(f"Nekorekta laika prognozes atbilde (trūkst vai nederīgs lauks {e!r})") from e
 
     datums = tagad.strftime("%d.%m.%Y")
 
@@ -96,10 +96,8 @@ def laiks_tagad():
     if nokrisni:
         teksts += (f" nokrišņi ({nokrisni}) mm/h")
 
-        print(teksts)
-        return teksts
-    else:
-        raise zino.LapaKluda(API_KLUDA.get(laikaprog_dati.status_code, f"Laika prognozes API kļūda: HTTP {laikaprog_dati.status_code}"))
+    print(teksts)
+    return teksts
 """
 f-cija dati_teksta()
  ievieto laikaprognozes API atgrieztos datus izvadāmā teksta veidnē
@@ -129,12 +127,12 @@ def dati_teksta(diena, prog_dati):
                     vejsa = dati['wind']['speed']
                     vejsv = veja_virziens(dati['wind']['deg'])
     except (KeyError, IndexError, TypeError, ValueError) as e:
-        raise zino.SatursKluda("Nekorekta laika prognozes atbilde (trūkst vai nederīgs lauks {e!r})")
+        raise zino.SatursKluda(f"Nekorekta laika prognozes atbilde (trūkst vai nederīgs lauks {e!r})") from e
     if apstkods == 0:
         raise zino.SatursKluda(f"Nav laika prognozes datu izvēlētajai dienai {diena}")
 
     datums = tagad.strftime("%d.%m.%Y")
-    teksts = (f"Datums ({datums}) {apstapraksts} zemākā temperatūra ({mintemp}) augstākā temperatūra ({maxtemp}) Vēja ātrums ({vejsa}) m/s vēja virziens {vejsv}  ")
+    teksts = (f"Datums ({datums}) {apstapraksts} zemākā temperatūra ({mintemp}) augstākā temperatūra ({maxtemp}) Vēja ātrums ({vejsa}) m/s vēja virziens {vejsv}")
     
     return teksts
 
@@ -152,7 +150,7 @@ def viena_diena(dienas): #0 - šodien, 1 - rīt, 4 - aiz-aiz-parīt
     except requests.ConnectionError:
         raise zino.LapaKluda("Nav savienojuma") from None
     except requests.RequestException as e:
-        raise zino.LapaKluda(f"Laika prognozes pieprasījuma kļūda: {type(e).__name__}")
+        raise zino.LapaKluda(f"Laika prognozes pieprasījuma kļūda: {type(e).__name__}") from e
     #diena = (tagad + timedelta(days = d)).date()
 
     saturs = dati_teksta(diena, prog_dati)
@@ -174,7 +172,7 @@ def piecas_dienas(dienas):
     except requests.ConnectionError:
         raise zino.LapaKluda("Nav savienojuma") from None
     except requests.RequestException as e:
-        raise zino.LapaKluda(f"Laika prognozes pieprasījuma kļūda: {type(e).__name__}")
+        raise zino.LapaKluda(f"Laika prognozes pieprasījuma kļūda: {type(e).__name__}") from e
 
     if prog_dati.status_code == 200:    
         saturs = {}
@@ -187,7 +185,7 @@ def piecas_dienas(dienas):
             
             saturs.update({diena: teksts})
 
-        print(str(saturs))
+        #print(str(saturs))
 
         #atgriezt datus?
         return saturs #jāpārveido, tā, ka normāli izvada. mož pat arī ar izvēlni un satura izdrukāšanu? idk
@@ -255,7 +253,7 @@ def main(pub=None):
             info["saturs"] = saturs
         return info
     except (zino.LapaKluda, zino.SatursKluda) as e:
-        log.exception("Neizdevās iegūt laika prognoze: {e}")
+        log.exception(f"Neizdevās iegūt laika prognozi: {e}")
         if pub is not None:
             pub.publish(PAZINO_KLUDA)
         return None

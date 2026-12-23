@@ -26,6 +26,7 @@ def tulkotajs(teksts):
     except Exception as e:
         print(e)
 
+
 def tulkotajs2(teksts):
     print(f"teksta saturs: {teksts}")
 

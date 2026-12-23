@@ -87,6 +87,14 @@ def apstrade(info, pub):
 
 
 def mainmain():
+
+    #lai tiek izvadīta informācija par katru kļūdu paziņojumu
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s, %(name)s, %(levelname)s, %(messages)s",
+        force=True
+    )
+
     #varētu uztaisīt, ka rospy mezglu sāknē tikai, ja ir rosmasters
     rospy.init_node("burtot", anonymous=True)
     #izveido publiskotāju, kas nosūta tekstu uz ros tēmu

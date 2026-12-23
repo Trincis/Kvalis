@@ -221,6 +221,7 @@ def main(pub=None):
                 info = {"nosaukums": izvraksts[0], "saturs": saturs, "att64": att64, "avots": "lsm"}
 
                 return info
+            
             finally:
                 parluks.close()
 

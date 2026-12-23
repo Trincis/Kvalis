@@ -23,10 +23,9 @@ from googleapiclient.errors import HttpError
 
 from google.auth.exceptions import GoogleAuthError, RefreshError
 
-from email.message import EmailMessage
-
-from std_msgs.msg import String
-import rospy
+#from email.message import EmailMessage
+import pazinojumi.zinojumi as zino
+#from std_msgs.msg import String
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]#var tikai lasīt
 
@@ -184,7 +183,7 @@ def dabut_saturu(service, vid):
 
     def dabut_tekstu(dala): #atrod satura daļas un atkodē tās no base64
         if dala.get("mimeType") == "text/plain" or dala.get("mimeType") == "text/html" and "data" in dala.get("body", {}):
-            return base64.urlsafe_b64decode((dala["body"]["data"]).decode("utf-8", errors="replace") + "=" * (-len(dati)%4))
+            return base64.urlsafe_b64decode((dala["body"]["data"]).decode("utf-8", errors="replace") + "=" * (-len(dala)%4))
         for apaksa in dala.get("parts", []):
             teksts = dabut_tekstu(apaksa)
             if teksts:

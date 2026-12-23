@@ -10,23 +10,60 @@ Autors: Katrīna Anna Graudiņa, kg21076
 """
 import rospy
 import actionlib
-from std_msgs.msg import String
+import queue
+import threading #TODO: pārbaudīt vai strādā un visu nesabojā
+import traceback
+from std_msgs.msg import String, Empty
 from real.msg import BurtotAction, BurtotGoal
+from actionlib_msgs.msg import GoalStatus
 
 def main(teksts):
     rospy.init_node("burtot_klients")
-    klients = actionlib.SimpleActionClient("burtojam", BurtotAction)#sāknē Ros darbības klientu
-    klients.wait_for_server()
+    klients = actionlib.SimpleActionClient("burtojam", BurtotAction)#palaiž ROS darbības klientu
+    while not klients.wait_for_server(rospy.Duration(5)):
+        if rospy.is_shutdown():
+            return
+        rospy.logwarn("Gaidam uz burtošanas serveri")
 
-    def pabeigts(status, result):
-        rospy.loginfo("statuss: %s, pabeigts: %s", status, result.pabeigts)
+    rinda = queue.Queue()
+    burto = threading.Event()
 
-    def sanem(msg):
+    def sutagaida():
+        while True:
+            txt = rinda.get()
+            burto.set()
+            try:
+                klients.send_goal(BurtotGoal(teksts=txt))
+                klients.wait_for_result()#gaida līdz mērķis sasniegts
+                
+                statuss = klients.get_state()
+                rez = klients.get_result()
+                if statuss in (GoalStatus.SUCCEEDED, GoalStatus.PREEMPTED):
+                    rospy.loginfo(f"statuss: {statuss}, pabeigts: {getattr(rez, "pabeigts")}")
+                else: #ja burtošana atcelta
+                    rospy.logerr(f"Burta atveide pārtraukta. Statuss: {statuss}, kļūda: {klients.get_goal_status_text()}")
+            except Exception: #lai 1 neizdevies burts neaptur visu izvadi
+                rospy.logerr(f"Neizdevās nosūtīt burtu: {traceback.format_exc()}")
+            finally:
+                burto.clear()
+
+    def sanem(msg): 
         rospy.loginfo("Saņemts: "+msg.data)#saņemtais teksts
-        klients.send_goal(BurtotGoal(teksts=msg.data), done_cb=pabeigts)#padod saņemto tekstu kā mērķi. Padota tiek arī f-cija pabeigts(), lai ar tās palīdzību izvadītu izpildes beigu informāciju
-        #klients.wait_for_result()
+        rinda.put(msg.data)
     
+    def partraukt(msg):
+        try:
+            while True:
+                rinda.get_nowait()
+        except queue.Empty:
+            pass
+        if burto.is_set():
+            rospy.loginfo("Burtošana pārtraukta")
+            klients.cancel_goal()
+
+    threading.Thread(target=sutagaida, daemon=True).start()
     rospy.Subscriber('/burtot/teksts', String, sanem)#sāk sekot Ros tēmai '/burtot/teksts', kas komunicē ar simbolu virknes tipa mainīgo. Saņemtos datus apstrādā ar f-ciju sanem()
+    rospy.Subscriber('/burtot/partraukt', Empty, partraukt)
     rospy.spin()
     #merkis = BurtotGoal(teksts=teksts)
 
