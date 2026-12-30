@@ -16,15 +16,27 @@ import traceback
 import deepl
 import os
 
+import pazinojumi.zinojumi as zino
+
 API = os.getenv("DEEP")
 """
 f-cija tulkotajs()
  kā rezultātu atgriež padotā teksta tulkojumu latviešu valodā
 """
 def tulkotajs(teksts):
-    tulks = deepl.Translator(API)
-    result = tulks.translate_text(teksts, target_lang="LV")
-    print(result.text)
+    if not API:
+        raise zino.LapaKluda("Nav norādīta tulkošans API atslēga")
+    try:
+        tulks = deepl.Translator(API)
+        result = tulks.translate_text(teksts, target_lang="LV")
+    except deepl.AuthorizationException as e:
+        raise zino.LapaKluda("Nederīga tulkošanas API atslēga") from e
+    except deepl.ConnectionException as e:
+        raise zino.LapaKluda("Nav savienojuma ar tulkošanas API") from e
+    except deepl.DeepLException as e:
+        raise zino.LapaKluda("Neizdevās iztulkot tekstu") from e
+    
+    return result.text
 
 def tulkotajs2(teksts):
     try:

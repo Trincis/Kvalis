@@ -10,8 +10,6 @@ Autors: Katrīna Anna Graudiņa, kg21076
 """
 import rospy
 import actionlib
-import queue
-import threading #TODO: pārbaudīt vai strādā un visu nesabojā
 import traceback
 from std_msgs.msg import String, Empty
 from real.msg import BurtotAction, BurtotGoal
@@ -27,7 +25,7 @@ def main(teksts):
 
     #rinda = queue.Queue()
     #burto = threading.Event()
-    def pabeigts():
+    def pabeigts(status, result):
         rospy.loginfo("statuss: %s, pabeigts: %s", status, result.pabeigts)
 
     def sanem(msg):

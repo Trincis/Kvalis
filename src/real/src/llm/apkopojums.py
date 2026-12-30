@@ -120,7 +120,7 @@ def apkopo(info):
     if not isinstance(info, dict) or "avots" not in info:
         raise zino.SatursKluda("LLM padotā informācija nav korekta")
     
-    if info["avots"] not in ("lp"):
+    if info["avots"] is not "lp":
         if not modelis_jau_ir():
             r = ielade_modeli()
             ir_ielad = modelis_jau_ir()
@@ -177,7 +177,7 @@ def apkopo(info):
         try:
             text = response.json()["choices"][0]["text"]
         except (KeyError, IndexError, TypeError, ValueError) as e:
-            raise zino.SatursKluda(f"Nedīta LLM atbilde: {response.text[:200]}") from e
+            raise zino.SatursKluda(f"Negaidīta LLM atbilde: {response.text[:200]}") from e
         #teksts = response.text
         #text = json.loads(teksts)["content"]
         try:
@@ -194,7 +194,7 @@ def apkopo(info):
 
         return dati
 
-    elif info["avots"] in ("lp"):
+    elif info["avots"] is "lp":
         #mož kkā jāpārsauc saturs par kkādu teksts, lai tālāk arī var visu vienādi sūtīt?
         return info
 

@@ -190,7 +190,7 @@ def piecas_dienas(dienas):
         #atgriezt datus?
         return saturs #jāpārveido, tā, ka normāli izvada. mož pat arī ar izvēlni un satura izdrukāšanu? idk
     else:
-        raise zino.LapaKluda(API_KLUDA.get(prog_dati.satus_code, f"Laika prognozes API kļūda: HTTP{prog_dati.status_code}"))
+        raise zino.LapaKluda(API_KLUDA.get(prog_dati.status_code, f"Laika prognozes API kļūda: HTTP{prog_dati.status_code}"))
 
 """
 f-cija dabut_dienas()

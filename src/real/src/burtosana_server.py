@@ -23,7 +23,7 @@ class burtoServeris():
         self._server = actionlib.SimpleActionServer('burtojam', BurtotAction, execute_cb=self.izpildit, auto_start=False)
         self._server.start()
 
-        rospy.loginfo("darbības serveris tiek sāknēts")
+        rospy.loginfo("darbības serveris tiek palaists")
 
     def izpildit(self, goal):
 

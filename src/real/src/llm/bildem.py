@@ -10,8 +10,11 @@ import requests
 import json
 import base64
 import logging
-from llm import tulko
+
 import pazinojumi.zinojumi as zino
+
+import deepl
+import os
 
 
 MODELIS="Qwen2.5-VL-7B-Instruct-Q4_0.gguf"
@@ -21,6 +24,27 @@ INFO_LAIKA_LIM = (5, 10) #sekundes
 ATB_LAIKA_LIM = (5, 300) #sekundes
 
 log = logging.getLogger("burtot.bildem")
+
+API = os.getenv("DEEP")
+
+"""
+f-cija tulkotajs()
+ kā rezultātu atgriež attēla apraksta tulkojumu latviešu valodā
+"""
+def tulkotajs(teksts):
+    if not API:
+        raise zino.LapaKluda("Nav norādīta tulkošans API atslēga")
+    try:
+        tulks = deepl.Translator(API)
+        result = tulks.translate_text(teksts, target_lang="LV")
+    except deepl.AuthorizationException as e:
+        raise zino.LapaKluda("Nederīga tulkošanas API atslēga") from e
+    except deepl.ConnectionException as e:
+        raise zino.LapaKluda("Nav savienojuma ar tulkošanas API") from e
+    except deepl.DeepLException as e:
+        raise zino.LapaKluda("Neizdevās iztulkot tekstu") from e
+    
+    return result.text
 
 """
 f-cija modelis_jau_ir()
@@ -100,7 +124,7 @@ def aprakstam(att_64):
         raise zino.LapaKluda ("VLM serveris (/props) pārsniedza atbildes gaidīšanas laiku") from e
     except requests.ConnectionError as e:
         raise zino.LapaKluda("Nav savienojuma ar VLM serveri (127.0.0.1:5005)") from e
-    except reqiests.RequestException as e:
+    except requests.RequestException as e:
         raise zino.LapaKluda(f"Pieprasījuma kļūda: {type(e).__name__}") from e
 
     if mark_info.status_code != 200:
@@ -160,7 +184,7 @@ def aprakstam(att_64):
     if not resp.strip():
         raise zino.SatursKluda("VLM nav atgriezis tekstu")
     
-    atbilde = tulko.tulkotajs(response)
+    atbilde = tulkotajs(response)
 
     #atgriež rezultātu
     #print(atbilde)

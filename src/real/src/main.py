@@ -49,8 +49,7 @@ def izvade_5dienas(saturs, pub):
 def apstrade(info, pub):
     print("apstrāde sākta")
     rezultats = {}
-    #normalizācija
-    """
+    #attēla apraksts
     if info["att64"] != None:
         print("attēls atrasts")
         try:#kkas te nepatīk
@@ -60,7 +59,6 @@ def apstrade(info, pub):
         except (zino.LapaKluda, zino.SatursKluda) as e:
             log.warning(f"Trūkst attēla apraksta: {e}")
             print("Kļūdijos")
-    """
     #apkopojums
     rezultats = apkopojums.apkopo(info)
 
@@ -80,6 +78,9 @@ def apstrade(info, pub):
             #izvada faktus uz plaukstas
             pub.publish(str(rezultats["fakti"]))
             print(str(rezultats["fakti"]))
+            turp = getkey()
+            pub.publish(rezultats["attēls"])
+            print(rezultats[""])
             #izvada attēla aprakstu
         #else: continue    
     
@@ -96,7 +97,7 @@ def mainmain():
     #lai tiek izvadīta informācija par katru kļūdu paziņojumu
     logging.basicConfig(
         level=logging.INFO,
-        format="%(asctime)s, %(name)s, %(levelname)s, %(messages)s",
+        format="%(asctime)s, %(name)s, %(levelname)s, %(message)s",
         force=True
     )
 
